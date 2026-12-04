@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#c9b79a"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 14:  node proto2/shot_page.mjs ep14_cast.html out/ep14/duyet_nhan_vat.jpg
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.25, ink: '#241726', shade: 0.16, lump: 0.6, fs: 0.84, limb: 0.95, eyeY: -22, eyeA: 0.9, lidW: 1.15, eyeS: 1.08, hk: 0.72, thick: 0.5, noHi: 1, hand: 1.55, limbMix: 0.78, bodyGrad: 0.38, cel: 0.2, hair2: 1 });   // kiểu RicksClips: đầu nhỏ hơn, thân dài, viền nâu sẫm
+import { REED, SUE, JON, JONF, BEN, SKR, CHI, LINH, TUONG, DAN, QUAI, BO, BOT, kit14, medal, CHEER } from './ep14_cast.js';
+const both = (...fs) => (g, C) => fs.forEach((f) => f && f(g, C));
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1460, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const SL = { eyes: 'closed', brows: false, mouth: 'dash', mouthY: 22 };
+const SHOCK = { eyes: 'wide', brows: true, browUp: 10, mouth: 'o', sweat: true };
+const rows = [
+  ['REED — 0° → 180°', [0, 30, 60, 90, 120, 150, 180].map((d) => v(REED, { prop: null }, d))],
+  ['SUE — 0° → 180°', [0, 30, 60, 90, 120, 150, 180].map((d) => v(SUE, { prop: null }, d))],
+  ['JOHNNY — 0° → 180°', [0, 30, 60, 90, 120, 150, 180].map((d) => v(JON, { prop: null }, d))],
+  ['BEN — 0° → 180°', [0, 30, 60, 90, 120, 150, 180].map((d) => v(BEN, { prop: null }, d))],
+  ['SKRULL — 0° → 180°', [0, 30, 60, 90, 120, 150, 180].map((d) => v(SKR[0], { prop: null }, d))],
+  ['CHỈ HUY — 0° → 180°', [0, 30, 60, 90, 120, 150, 180].map((d) => v(CHI, { prop: null }, d))],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#c9b79a'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -200); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

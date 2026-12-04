@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  #stage { position: relative; width: 1080px; height: 1920px; }
+  canvas { display: block; }
+  #cap {
+    position: absolute; left: 0; right: 0; top: 67.5%; text-align: center;
+    font: 900 84px "Segoe UI", sans-serif; color: #fff;
+    -webkit-text-stroke: 14px #111; paint-order: stroke fill;
+    text-shadow: 0 6px 0 rgba(0,0,0,.55); transform-origin: 50% 50%;
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage"><div id="cap"></div></div>
+<script type="module" src="./ep14.js"></script>
+</body>
+</html>

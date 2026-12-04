@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#c9b79a"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 12:  node proto2/shot_page.mjs ep12_cast.html out/ep12/duyet_nhan_vat.jpg
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.25, ink: '#241726', shade: 0.16, lump: 0.6, fs: 0.84, limb: 0.95, eyeY: -22, eyeA: 0.9, lidW: 1.15, eyeS: 1.08, hk: 0.72, thick: 0.5, noHi: 1, hand: 1.55, limbMix: 0.78, bodyGrad: 0.38, cel: 0.2, hair2: 1 });   // kiểu RicksClips: đầu nhỏ hơn, thân dài, viền nâu sẫm
+import { KS, THO, KTS, CN34, CHUQ, DK, DK2, kit12, BORED, CHEER } from './ep11_cast.js';
+const both = (...fs) => (g, C) => fs.forEach((f) => f && f(g, C));
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1460, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const SL = { eyes: 'closed', brows: false, mouth: 'dash', mouthY: 22 };
+const SHOCK = { eyes: 'wide', brows: true, browUp: 10, mouth: 'o', sweat: true };
+const rows = [
+  ['KỸ SƯ CỨU THÁP (1990s) — mũ cứng, kính, áo phản quang', [0, 40, 90, 140, 180].map((d) => v(KS, {}, d)).concat([v(KS, { ...P('point', 'hold', { ...KS.face, eyes: 'wide', brows: true, browUp: 4 }) }, -15), v(KS, { ...P('hold', 'down', { eyes: 'closed', brows: true, brow: 6, mouth: 'frown' }), prop: kit12({ pail: 'L' }) }, 15)])],
+  ['THỢ XÂY TRUNG CỔ (1170s)  +  KIẾN TRÚC SƯ 1838', [v(THO), v(THO, {}, 40), v(THO, P('chin', 'hold', SHOCK), -10), v(KTS), v(KTS, {}, 40), v(KTS, {}, 140), v(KTS, P('chin', 'down', SHOCK), 10)]],
+  ['CÔNG NHÂN 1934  +  CHỦ QUÁN (ví dụ cái bàn)', [v(CN34), v(CN34, {}, 40), v(CN34, { ...P('hold', 'hold'), prop: kit12({ shovel: 'R' }) }, -20), v(CHUQ), v(CHUQ, {}, 40), v(CHUQ, { ...P('hold', 'down', { eyes: 'happy', brows: false, mouth: 'laugh' }), prop: kit12({ saw: 'L' }) }, 15), v(CHUQ, {}, 180)]],
+  ['DU KHÁCH', [v(DK), v(DK, {}, 40), v(DK, P(CHEER, CHEER, { eyes: 'happy', brows: false, mouth: 'laugh' }), 10), v(DK, P('chin', 'down', { eyes: 'bored', brows: true, brow: 8, mouth: 'o' }), -10), v(DK2), v(DK2, {}, 40), v(DK2, { ...P(CHEER, CHEER, { eyes: 'happy', brows: false, mouth: 'laugh' }), prop: null }, -10)]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#c9b79a'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -200); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

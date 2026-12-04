@@ -1,0 +1,32 @@
+{
+ "title": "Tuyến tàu lạch cạch (đoạn thử)",
+ "voice": "omnivoice",
+ "gaps": {
+  "0": 0.5,
+  "1": 0.35,
+  "2": 0.3,
+  "3": 0.45,
+  "4": 0.4,
+  "5": 0.3,
+  "6": 0.5
+ },
+ "tail": 1.6,
+ "sentences": [
+  "Anh ta cưa một khe hở trên đường ray, cứ mười hai mét một cái.",
+  "Hai công ty đang đua nhau làm đường sắt qua một hẻm núi.",
+  "Ai xong trước, người đó thắng cả hợp đồng.",
+  "Anh là kỹ sư trẻ nhất công trường.",
+  "Ông chủ thấy khe hở, mặt đỏ bừng.",
+  "Cậu phá hỏng đường ray của tôi!",
+  "Anh vẫn không bịt một khe nào."
+ ],
+ "speed": {
+  "0": 0.9,
+  "1": 0.9,
+  "2": 0.9,
+  "3": 0.9,
+  "4": 0.9,
+  "5": 0.9,
+  "6": 0.9
+ }
+}

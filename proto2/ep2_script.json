@@ -1,0 +1,27 @@
+{
+  "title": "Lão điên trồng cây trên bùn",
+  "voice": "omnivoice",
+  "gaps": {"0": 0.3, "1": 0.3, "2": 0.4, "3": 0.45, "4": 0.8, "5": 0.8, "6": 0.5, "7": 1.5, "8": 1.0, "9": 0.4, "10": 0.6, "11": 0.7, "12": 0.9, "13": 0.25, "14": 0.25, "15": 1.1, "16": 0.6, "17": 0.9},
+  "tail": 2.4,
+  "speed": {"6": 0.82},
+  "sentences": [
+    "Ở một làng biển, có ông lão ngày nào cũng lội bùn ra bãi, cắm xuống từng cây con bé xíu.",
+    "Cả làng gọi ông là lão điên trồng cây trên bùn.",
+    "Ông chỉ đáp một câu: Biển sẽ đòi lại chỗ này. Cây sẽ giữ giùm.",
+    "Người cười to nhất là chủ đầm tôm. Ông ta cần bãi trống để đào đầm.",
+    "Một đêm, người của ông ta nhổ sạch nửa bãi cây.",
+    "Sáng ra, ông lão không chửi ai. Ông lặng lẽ trồng lại.",
+    "Nhổ mười, ông trồng mười. Suốt hai mươi năm.",
+    "Rừng dày lên ở phía nhà ông. Phía đầm tôm vẫn trống trơn.",
+    "Rồi một đêm, bão đổ vào. Sóng cao bằng mái nhà.",
+    "Phía đầm tôm, sóng tràn thẳng vào, cuốn hết bờ, hết nhà.",
+    "Phía ông lão, sóng lao vào rừng, rồi yếu dần, yếu dần.",
+    "Tới chân nhà ông, nước chỉ còn lăn tăn.",
+    "Vì mỗi hàng rễ là một bức tường thủng.",
+    "Sóng chui qua, mất một phần sức.",
+    "Qua trăm hàng rễ, con sóng chẳng còn gì.",
+    "Sáng hôm sau, chủ đầm tôm đứng trước cửa nhà ông, người đầy bùn.",
+    "Ông lão không nói gì. Ông đưa cho ông ta một cây con.",
+    "Cây trồng hôm nay không cứu hôm nay. Nó cứu cái đêm chưa ai thấy trước."
+  ]
+}

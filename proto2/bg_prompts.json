@@ -1,0 +1,19 @@
+{
+  "style": "stylized 3D animation render, cinematic lighting, rich detail, depth of field, vertical 9:16 composition, empty of people, no characters, no text, no watermark",
+  "width": 768, "height": 1344, "steps": 4,
+  "shots": {
+    "ben_day_low": "extreme low angle from the weathered planks of a wooden fishing pier, looking up at a tall wooden post with a hanging arm at the end of the pier, turquoise sea, small colorful Vietnamese fishing boats, limestone islands on the horizon, bright sun with lens glare, puffy clouds",
+    "ben_day_village": "standing on a long wooden pier looking back at a Vietnamese fishing village, thatched stilt huts, coconut palms, drying fish racks, barrels and wicker baskets on the pier, string of colorful pennant flags, green hills behind, sunny midday",
+    "ben_day_aerial": "aerial drone view of a small Vietnamese fishing village bay, a long wooden pier, a fleet of colorful wooden fishing boats with brown sails moored around it, turquoise water, sandy beach with thatched huts and palms, sunny",
+    "ben_day_fleet": "a large wooden junk boat with a bright red batten sail moored among smaller fishing boats near a wooden pier, calm turquoise water, village and palms in the background, sunny, low camera near the water",
+    "ben_drizzle_village": "standing on a long wooden pier looking back at a Vietnamese fishing village with thatched stilt huts and palms, grey overcast sky, a few light raindrops, wet planks, muted colors",
+    "ben_drizzle_high": "high angle looking down a long wooden pier toward a fishing village beach, overcast grey sky, boats moored on both sides, wet planks, barrels and baskets, lonely mood",
+    "da_dusk_wide": "extreme wide shot of a lonely rocky sea stack far from shore with one tiny thatched hut on top, glowing window, orange and purple sunset sky, calm sea, distant coastline",
+    "da_dusk_top": "on top of a small grassy rocky outcrop above the sea at dusk, a tiny thatched hut with a warm lit window, a clay glass furnace with glowing mouth, a lantern on a post, a tree stump seat, a dead tree with a clothesline, purple sunset",
+    "da_night": "on top of a small rocky outcrop at night, wooden A-frame stand in the foreground, a clay glass furnace glowing orange, a tiny thatched hut with a lit window, starry sky with a big moon, dark sea far below, distant village lights",
+    "ben_night_village": "a wooden fishing pier at night lit by warm hanging lanterns and strings of pennant flags, thatched stilt village with lit windows and palms behind, starry sky, low angle from the planks",
+    "ben_storm_sea": "view from the end of a wooden pier out to a dark stormy sea at night, heavy rain, towering black clouds with lightning on the horizon, small fishing boats with glowing lanterns sailing away into the storm",
+    "ben_dawn_wreck": "grey dawn after a storm, calm flat sea beside an empty wooden pier, broken planks, a torn red sail, a barrel and a conical straw hat floating on the water, fishing village in mist behind, no boats",
+    "da_storm_sky": "looking steeply upward from a rocky outcrop with a tiny thatched hut at an enormous spiral hurricane cloud vortex filling the night sky, glowing eye of the storm, lightning, heavy rain, epic scale"
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#c9b79a"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 14:  node proto2/shot_page.mjs ep14_cast.html out/ep14/duyet_nhan_vat.jpg
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.25, ink: '#241726', shade: 0.16, lump: 0.6, fs: 0.84, limb: 0.95, eyeY: -22, eyeA: 0.9, lidW: 1.15, eyeS: 1.08, hk: 0.72, thick: 0.5, noHi: 1, hand: 1.55, limbMix: 0.78, bodyGrad: 0.42, cel: 0.24, hair2: 1, face9: 1 });   // kiểu RicksClips: đầu nhỏ hơn, thân dài, viền nâu sẫm
+import { REED, SUE, JON, JONF, BEN, SKR, CHI, LINH, TUONG, DAN, QUAI, BO, BOT, kit14, medal, CHEER } from './ep14b_cast.js';
+const both = (...fs) => (g, C) => fs.forEach((f) => f && f(g, C));
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1460, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const SL = { eyes: 'closed', brows: false, mouth: 'dash', mouthY: 22 };
+const SHOCK = { eyes: 'wide', brows: true, browUp: 10, mouth: 'o', sweat: true };
+const COWV = (b, o) => ({ ...b, cow: { ...b.cow, ...o } });
+const rows = [
+  ['REED RICHARDS — tóc bạc hai bên  (hình 6: giơ mặt nạ giả Skrull, hình 7: thôi miên)', [0, 40, 90, 140, 180].map((d) => v(REED, {}, d)).concat([v(REED, { ...P('down', [[130, 60, 40], [270, -20, 60]], { eyes: 'bored', mouth: 'smirk' }), prop: kit14({ mask: 'R' }) }, 5), v(REED, { ...P('down', 'point', { eyes: 'bored', mouth: 'dash' }), prop: kit14({ watch: 'R' }) }, -10)])],
+  ['SUE  +  JOHNNY (hình 6, 7: lúc bốc lửa)', [v(SUE), v(SUE, {}, 40), v(SUE, {}, 180), v(JON), v(JON, {}, 40), v(JONF, P(CHEER, 'down')), v(JONF, P('down', 'point', { eyes: 'wide', mouth: 'grin' }), 40)]],
+  ['BEN — người đá', [0, 40, 90, 140, 180].map((d) => v(BEN, {}, d)).concat([v(BEN, P('hip', 'point', { eyes: 'wide', mouth: 'shout' }), -10), v(BEN, P(CHEER, CHEER, { eyes: 'happy', mouth: 'grin' }), 10)])],
+  ['BA TÊN SKRULL  +  CHỈ HUY SKRULL', [v(SKR[0]), v(SKR[0], {}, 40), v(SKR[0], {}, 180), v(SKR[1], P('shrug', 'shrug', { eyes: 'wide', mouth: 'o', sweat: true }), 10), v(SKR[2]), v(CHI), v(CHI, { ...P('chin', 'down', { ...SHOCK, mouth: 'shout' }) }, -20)]],
+  ['SKRULL GIẢ DẠNG  +  REED ĐEO HUÂN CHƯƠNG  +  ẢNH QUÁI VẬT', [v(SUE, { ...P('down', 'hold', { eyes: 'bored', mouth: 'smirk', brow: -8 }), prop: kit14({ gem: 'R' }) }, 20), v(JONF, P('point', 'down', { eyes: 'wide', mouth: 'grin', brow: -8, brows: true }), -20), v(SUE, { hat: SKR[0].hat, noEar: true, skin: '#9ccc72', face: SKR[0].face }, 0), v(REED, { ...P('down', [[130, 40, 40], [250, -40, 60]], { mouth: 'smirk' }), prop: kit14({ monster: 'R' }) }, 8), v(REED, { outfit: { draw: both(REED.outfit.draw, medal) }, face: { eyes: 'happy', mouth: 'smile' } }, 0), v(LINH), v(TUONG)]],
+  ['DÂN THỊ TRẤN — trước khi uống sữa', [v(DAN[0]), v(DAN[0], {}, 40), v(DAN[1]), v(DAN[1], {}, 40), v(DAN[2]), v(DAN[3]), v(DAN[3], {}, 40)]],
+  ['DÂN THỊ TRẤN — sau khi uống sữa', [v(QUAI[0]), v(QUAI[0], {}, 30), v(QUAI[1]), v(QUAI[2]), v(QUAI[2], {}, 30), v(QUAI[3]), v(QUAI[3], {}, -30)]],
+  ['BA CON BÒ SKRULL (tai nhọn xanh, cằm gợn)  +  BÒ THƯỜNG', [COWV(BO[0], {}), COWV(BO[0], { graze: 1, eyes: 'closed' }), COWV(BO[0], { view: 'front', eyes: 'spiral' }), COWV(BO[1], { dir: -1, step: 1.2 }), COWV(BO[2], { view: 'front', eyes: 'wide' }), COWV(BOT[0], { step: 0.6 }), COWV(BOT[1], { view: 'front', chew: 1 })]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#c9b79a'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -200); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

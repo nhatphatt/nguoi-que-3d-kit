@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#6f86a6"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 4:  node proto2/shot_page.mjs ep4_cast.html out/ep4/duyet_nhan_vat.jpg
+import { drawChar, merge, CW } from './chars3.js';
+import { MO, MOVAR, DAN, DANVAR } from './ep4_cast.js';
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1010, cv = document.getElementById('c');
+const v = (b, o, turn = 0, x = {}) => merge(merge(b, o), { turn: D(turn), ...x });
+const rows = [
+  ['ÔNG MÕ — các góc quay', [0, 40, 90, 140, 180].map((d) => v(MO, {}, d)).concat([v(MO, MOVAR.walk, 15), v(MO, MOVAR.knock, -25)])],
+  ['ÔNG MÕ — đi tuần, đếm đèn', [v(MO, MOVAR.walk, -40), v(MO, MOVAR.count, 20), v(MO, MOVAR.ok), v(MO, MOVAR.puzzle, -20), v(MO, MOVAR.door, 60), v(MO, MOVAR.knock, 30), v(MO, MOVAR.walk, 90)]],
+  ['ÔNG MÕ — khi thấy ngọn đèn lạ', [v(MO, MOVAR.shock, -20), v(MO, MOVAR.stare, 30), v(MO, MOVAR.fear, -30), v(MO, MOVAR.stare, 140), v(MO, MOVAR.walk, 180), v(MO, MOVAR.knock, 180), v(MO, MOVAR.knock, 150)]],
+  ['DÂN LÀNG BAN ĐÊM (cùng người với tập 3)', DAN.map((b) => v(b, {})).concat([v(DAN[0], DANVAR.sleepy, 20), v(DAN[1], DANVAR.no, -20), v(DAN[2], DANVAR.peek, 30)])],
+  ['DÂN LÀNG — biểu cảm', [v(DAN[3], DANVAR.peek, -30), v(DAN[0], DANVAR.scared), v(DAN[1], DANVAR.hush, 20), v(DAN[2], DANVAR.hush, -40), v(DAN[3], DANVAR.sleepy, 40), v(DAN[0], DANVAR.peek, 120), v(DAN[1], DANVAR.scared, -20)]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#6f86a6'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -130); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

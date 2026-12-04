@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#9fc4dd"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật khi quay mặt:  turn_test.html?nose=0  -> bản không có mũi
+import { drawChar, merge, CW, CH } from './chars3.js';
+const NOSE = new URLSearchParams(location.search).get('nose') !== '0';
+const THO = { seed: 11, hair: { style: 'messy', color: '#3a2a22' }, outfit: { type: 'apron', color: '#35a59a', apron: '#8a5a34' }, face: { eyes: 'dot', mouth: 'smile' } };
+const LAO = { seed: 91, hat: 'nonla', hair: { style: 'buzz', color: '#6a645e' }, outfit: { type: 'baba', color: '#7b6a4c', sash: '#3f6b4a' }, face: { eyes: 'dot', mouth: 'smile', mustache: '#cfcfd4', stubble: true } };
+const CHU = { seed: 97, hair: { style: 'side', color: '#1e1e24' }, outfit: { type: 'polo', color: '#c8452f', trim: '#f2c230', accent: '#2a2622', badge: '#f2c230' }, pose: { armL: 'hip', armR: 'hip' }, face: { eyes: 'lid', mouth: 'smirk', brow: -8, mustache: true } };
+const CAP = { seed: 53, hair: { style: 'side', color: '#8d8f99' }, hat: 'cap', hatColor: '#7a1420', outfit: { type: 'captain', color: '#b3202c', accent: '#2a1216' }, pose: { armL: 'hip', armR: 'hip' }, face: { eyes: 'lid', mouth: 'frown', brow: -9, mustache: '#9a9ca6' } };
+const NU = { seed: 73, hair: { style: 'bun', color: '#2a2a2a' }, outfit: { type: 'baba', color: '#8c4a6b', sash: '#f5f0e1' }, face: { eyes: 'happy', mouth: 'laugh', blush: true } };
+const DEG = [0, 20, 40, 60, 80, 90, 110, 140, 180], S = 0.44, CROP = 1010, cv = document.getElementById('c');
+const rows = [THO, LAO, CHU, CAP, NU].map((b) => DEG.map((d) => merge(b, { turn: d * Math.PI / 180, nose: NOSE })));
+rows.push([0, 30, 60, 90].map((d) => merge(THO, { turn: -d * Math.PI / 180 * 0.7, hturn: -d * Math.PI / 180, nose: NOSE, face: { eyes: 'wide', mouth: 'o', browUp: 8 } })).concat([30, 60, 90].map((d) => merge(LAO, { turn: d * Math.PI / 180, nose: NOSE, pose: { bow: 0.6, armL: 'low', armR: 'low' } })), [merge(CHU, { turn: 1.0, nose: NOSE, pose: { nod: 0.4 }, face: { eyes: 'lid', mouth: 'wavy', brow: 0 } }), merge(NU, { turn: -1.2, nose: NOSE })]));
+cv.width = DEG.length * CW * S; cv.height = rows.length * CROP * S + 60; const g = cv.getContext('2d');
+g.fillStyle = '#17171c'; g.font = '700 30px "Segoe UI"'; g.textAlign = 'center';
+DEG.forEach((d, i) => g.fillText(d + '°', (i + 0.5) * CW * S, 40));
+rows.forEach((r, j) => r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, 60 + j * CROP * S, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, 60 + j * CROP * S); g.scale(S, S); g.translate(0, -130); drawChar(g, sp); g.restore(); }));
+window.__ready = true;
+</script>

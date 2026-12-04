@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#7fa9c4"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 7:  node proto2/shot_page.mjs ep7_cast.html out/ep7/duyet_nhan_vat.jpg
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.42, ink: '#2b2228', shade: 0.09, lump: 0.75, fs: 0.88, limb: 0.42, eyeY: -48, eyeA: 0.98, lidW: 1.25, eyeS: 1.45 });
+import { BEP, TRG, CUOP, THUY, FRANK, kit } from './ep7_cast.js';
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1180, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const rows = [
+  ['ANH BẾP — các góc quay, rót dầu', [0, 40, 90, 140, 180].map((d) => v(BEP, {}, d)).concat([v(BEP, { ...P('hip', 'out'), prop: kit({ jar: 'R', pour: 1 }) }, 10), v(BEP, { ...P('point', 'hold'), prop: kit({ jar: 'R', pour: 0 }) }, -20)])],
+  ['THUYỀN TRƯỞNG', [0, 40, 90, 140, 180].map((d) => v(TRG, {}, d)).concat([v(TRG, P('reach', 'up', { eyes: 'wide', mouth: 'shout', brow: -14, sweat: true }), 15), v(TRG, P('hold', 'hold'), -25)])],
+  ['BỌN CƯỚP BIỂN', [v(CUOP[0]), v(CUOP[0], P('hip', 'up', { eyes: 'happy', mouth: 'laugh' }), 25), v(CUOP[1]), v(CUOP[1], P('hip', 'up', { eyes: 'happy', mouth: 'laugh' }), -20), v(CUOP[2]), v(CUOP[2], P('up', 'hip', { eyes: 'wide', mouth: 'o', browUp: 10, sweat: true }), 20), v(CUOP[0], P('up', 'up', { eyes: 'wide', mouth: 'shout', browUp: 10, sweat: true }), -30)]],
+  ['THUỶ THỦ và ÔNG FRANKLIN (thí nghiệm một thìa dầu trên mặt hồ)', [v(THUY[0]), v(THUY[0], P('up', 'up', { eyes: 'wide', mouth: 'o', browUp: 10, sweat: true }), 20), v(THUY[1]), v(THUY[1], P('hold', 'hold', { eyes: 'closed', mouth: 'frown', sweat: true }), -20), v(FRANK), v(FRANK, P('back', 'out', { eyes: 'dot', mouth: 'o', glasses: true, browUp: 6 }), 30), v(FRANK, P('hip', 'chin'), -30)]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#7fa9c4'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, 0); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

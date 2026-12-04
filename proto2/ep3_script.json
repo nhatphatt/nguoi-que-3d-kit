@@ -1,0 +1,26 @@
+{
+  "title": "Ngôi làng thắng trận với chim sẻ",
+  "voice": "omnivoice",
+  "gaps": {"0": 0.3, "1": 0.35, "2": 0.4, "3": 0.25, "4": 0.5, "5": 0.3, "6": 0.35, "7": 0.5, "8": 0.8, "9": 0.4, "10": 1.2, "11": 0.6, "12": 0.9, "13": 0.7, "14": 0.8, "15": 0.6, "16": 0.8, "17": 1.0},
+  "tail": 2.4,
+  "sentences": [
+    "Có một ngôi làng từng thắng một trận lớn.",
+    "Kẻ thù của họ là chim sẻ.",
+    "Trưởng làng tính rồi: mỗi con sẻ ăn mất một nắm thóc mỗi mùa.",
+    "Cả vạn con thì mất cả một kho.",
+    "Thế là cả làng ra đồng.",
+    "Họ gõ nồi, gõ chảo, gõ trống suốt ba ngày.",
+    "Chim không dám đậu, cứ bay mãi.",
+    "Rồi kiệt sức mà rơi xuống.",
+    "Mùa đó, không ai mất một hạt thóc nào.",
+    "Cả làng mở tiệc ăn mừng.",
+    "Mùa sau, cánh đồng im lặng lạ thường.",
+    "Rồi có tiếng rào rào từ chân trời.",
+    "Châu chấu.",
+    "Không còn con chim nào để ăn chúng.",
+    "Ba ngày sau, cả cánh đồng chỉ còn gốc rạ.",
+    "Trưởng làng mở kho đếm lại.",
+    "Năm ấy, họ phải đi xa để mua chim sẻ về thả.",
+    "Thứ lấy của bạn một nắm thóc, đôi khi đang giữ cho bạn cả cánh đồng."
+  ]
+}

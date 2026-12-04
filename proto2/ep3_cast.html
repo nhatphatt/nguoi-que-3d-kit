@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#9fc4dd"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 3:  node proto2/shot_page.mjs ep3_cast.html out/ep3/duyet_nhan_vat.jpg
+import { drawChar, merge, CW } from './chars3.js';
+import { TRUONG, TRUONGVAR, BE, BEVAR, VS, VVAR } from './ep3_cast.js';
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1010, cv = document.getElementById('c');
+const v = (b, o, turn = 0, x = {}) => merge(merge(b, o), { turn: D(turn), ...x });
+const rows = [
+  ['TRƯỞNG LÀNG — các góc quay', [0, 40, 90, 140, 180].map((d) => v(TRUONG, {}, d)).concat([v(TRUONG, TRUONGVAR.calc, 15), v(TRUONG, TRUONGVAR.order, -30)])],
+  ['TRƯỞNG LÀNG — biểu cảm', [v(TRUONG, TRUONGVAR.proud), v(TRUONG, TRUONGVAR.laugh, 20), v(TRUONG, TRUONGVAR.shock, -20), v(TRUONG, TRUONGVAR.sad, 30, { pose: { ...TRUONGVAR.sad.pose, nod: 0.35 } }), v(TRUONG, TRUONGVAR.calc, 60, { pose: { ...TRUONGVAR.calc.pose, bow: 0.3 } }), v(TRUONG, TRUONGVAR.free, -40), v(TRUONG, TRUONGVAR.order, 70)]],
+  ['CẬU BÉ (thấp hơn người lớn khi vào phim)', [0, 40, 90, 140, 180].map((d) => v(BE, {}, d)).concat([v(BE, BEVAR.bang, 20), v(BE, BEVAR.scared, -30)])],
+  ['CẬU BÉ — biểu cảm', [v(BE, BEVAR.look, -50), v(BE, BEVAR.listen, 40), v(BE, BEVAR.happy), v(BE, BEVAR.cheer, 15), v(BE, BEVAR.look, 120, { hturn: D(60) }), v(BE, BEVAR.bang, -60), v(BE, BEVAR.scared, 150)]],
+  ['DÂN LÀNG', VS.map((b) => v(b, {})).concat(VS.slice(0, 3).map((b, i) => v(b, VVAR(i).bang, [30, -30, 20][i])))],
+  ['DÂN LÀNG — biểu cảm', [v(VS[3], VVAR(3).bang, -20), v(VS[0], VVAR(0).cheer, 20), v(VS[1], VVAR(1).laugh), v(VS[2], VVAR(2).shock, -30), v(VS[3], VVAR(3).sad, 40), v(VS[0], VVAR(0).free, -40), v(VS[1], VVAR(1).free, 90)]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#9fc4dd'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -130); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

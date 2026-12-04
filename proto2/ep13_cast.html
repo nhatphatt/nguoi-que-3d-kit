@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#c9b79a"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 13:  node proto2/shot_page.mjs ep13_cast.html out/ep13/duyet_nhan_vat.jpg
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.25, ink: '#241726', shade: 0.16, lump: 0.6, fs: 0.84, limb: 0.95, eyeY: -22, eyeA: 0.9, lidW: 1.15, eyeS: 1.08, hk: 0.72, thick: 0.5, noHi: 1, hand: 1.55, limbMix: 0.78, bodyGrad: 0.38, cel: 0.2, hair2: 1 });   // kiểu RicksClips: đầu nhỏ hơn, thân dài, viền nâu sẫm
+import { CHES, CHU, CO, TK, KHT, BUN, MIS, TP, PHO, kit13, BORED, CHEER } from './ep13_cast.js';
+const both = (...fs) => (g, C) => fs.forEach((f) => f && f(g, C));
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1460, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const SL = { eyes: 'closed', brows: false, mouth: 'dash', mouthY: 22 };
+const SHOCK = { eyes: 'wide', brows: true, browUp: 10, mouth: 'o', sweat: true };
+const rows = [
+  ['KỸ SƯ CHESBROUGH — mũ nỉ, râu cằm, cuộn bản vẽ', [0, 40, 90, 140, 180].map((d) => v(CHES, {}, d)).concat([v(CHES, P('point', 'hold', { eyes: 'wide', browUp: 6 }), -15), v(CHES, { ...P(CHEER, CHEER, { eyes: 'happy', mouth: 'smile' }), prop: null }, 10)])],
+  ['CHỦ TIỆM  +  QUÝ CÔ MUA HÀNG', [v(CHU), v(CHU, {}, 40), v(CHU, { ...P('down', 'hold', SHOCK), prop: kit13({ glass: 'R' }) }, 10), v(CHU, {}, 180), v(CO), v(CO, {}, 40), v(CO, P('chin', 'hold', SHOCK), -10)]],
+  ['HAI THỢ QUAY KÍCH  (hình 6: ôm ống cống)', [v(TK[0]), v(TK[0], {}, 40), v(TK[0], P('hold', 'hold', { sweat: true, mouth: 'frown' }), -20), v(TK[1]), v(TK[1], {}, 40), v(TK[1], { ...P('hold', 'hold', { eyes: 'wide', mouth: 'o' }), prop: kit13({ pipe: 'L' }) }, 0), v(TK[1], {}, 180)]],
+  ['KHÁCH TRỌ TREMONT  +  NGƯỜI CƯỠI NGỰA LÚN BÙN', [v(KHT), v(KHT, {}, 40), v(KHT, P('chin', 'down', { eyes: 'wide', browUp: 8 }), -10), v(KHT, {}, 180), v(BUN), v(BUN, {}, 40), v(BUN, P('point', 'down', { eyes: 'happy' }), -10)]],
+  ['NGƯỜI MISSOURI ĐI KIỆN  +  THẨM PHÁN', [v(MIS), v(MIS, {}, 40), v(MIS, P('point', 'hold', { eyes: 'wide', brow: -10, mouth: 'laugh' }), -10), v(TP), v(TP, {}, 40), v(TP, P('point', 'hold', { eyes: 'wide', browUp: 6 }), 10), v(TP, {}, 180)]],
+  ['NGƯỜI PHỐ', [v(PHO[0]), v(PHO[0], {}, 40), v(PHO[1]), v(PHO[1], {}, 40), v(PHO[2]), v(PHO[2], {}, 40), v(PHO[2], P(CHEER, CHEER, { eyes: 'happy', brows: false, mouth: 'laugh' }), 0)]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#c9b79a'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -200); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

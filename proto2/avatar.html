@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">
+<script>
+// Ảnh đại diện kênh (bản chi tiết, vẽ riêng): người que áo phông trắng, khoanh tay, cười, tóc soft quiff. Mỗi ảnh 1024x1024.
+//   node proto2/shot_page.mjs avatar.html out/avatar_sheet.jpg
+const INK = '#17171c', P = (d) => new Path2D(d);
+function character(g) {
+  g.lineJoin = g.lineCap = 'round';
+  const fill = (d, c) => { g.fillStyle = c; g.fill(P(d)); }, line = (d, w, c = INK) => { g.strokeStyle = c; g.lineWidth = w; g.stroke(P(d)); };
+  const clipIn = (d, fn) => { g.save(); g.clip(P(d)); fn(); g.restore(); };
+  // ---------- áo phông ----------
+  const TORSO = 'M 380 700 C 420 736 604 736 644 700 C 704 712 744 742 752 792 L 756 1060 L 268 1060 L 272 792 C 280 742 320 712 380 700 Z';
+  fill(TORSO, '#fdfdfd');
+  clipIn(TORSO, () => { const s = g.createLinearGradient(520, 0, 760, 0); s.addColorStop(0, 'rgba(110,125,170,0)'); s.addColorStop(1, 'rgba(110,125,170,.30)'); g.fillStyle = s; g.fillRect(0, 600, 1024, 500);
+    g.fillStyle = 'rgba(110,125,170,.16)'; g.fill(P('M 268 950 C 400 990 620 990 756 950 L 756 1060 L 268 1060 Z'));                                  // bóng dưới tay khoanh
+    line('M 330 800 C 345 830 348 856 342 880', 5, 'rgba(90,100,140,.45)'); line('M 694 800 C 680 830 676 856 682 880', 5, 'rgba(90,100,140,.45)');     // nếp vải ở nách
+    line('M 430 980 C 470 996 560 996 600 980', 5, 'rgba(90,100,140,.35)'); line('M 470 1010 C 500 1020 540 1020 566 1010', 4, 'rgba(90,100,140,.3)'); });
+  line(TORSO, 14);
+  fill('M 380 700 C 420 742 604 742 644 700 L 626 692 C 594 722 430 722 398 692 Z', '#e9ecf3');                                                          // cổ bo
+  line('M 380 700 C 420 742 604 742 644 700', 11); line('M 398 692 C 430 722 594 722 626 692', 7);
+  [412, 440, 470, 512, 554, 584, 612].forEach((x, i) => { const y0 = 708 + [6, 13, 18, 20, 18, 13, 6][i]; line(`M ${x} ${y0} L ${x + (x - 512) * 0.06} ${y0 + 13}`, 3, 'rgba(90,100,140,.5)'); });   // gân cổ áo
+  // ---------- tay khoanh (ống tay có độ dày) ----------
+  const tube = (d, w = 42) => { line(d, w + 24); line(d, w, '#ffffff'); };
+  line('M 288 950 L 660 902', 46, 'rgba(90,100,140,.22)'); line('M 742 954 L 400 916', 46, 'rgba(90,100,140,.22)');                                      // bóng tay đổ lên áo
+  tube('M 746 850 L 756 934 L 392 892');                                                                                                                  // tay phải: nằm dưới, bàn tay luồn dưới bắp tay trái
+  tube('M 278 850 L 268 934 L 668 878');                                                                                                                  // tay trái: nằm trên
+  line('M 300 918 L 640 872', 6, 'rgba(110,125,170,.35)');
+  // ống tay áo
+  [1, -1].forEach((s) => { const X = (x) => (s > 0 ? x : 1024 - x), d = `M ${X(300)} 740 C ${X(266)} 760 ${X(238)} 804 ${X(226)} 858 L ${X(322)} 880 C ${X(324)} 836 ${X(332)} 804 ${X(348)} 772 Z`;
+    fill(d, '#fdfdfd'); if (s < 0) clipIn(d, () => { g.fillStyle = 'rgba(110,125,170,.26)'; g.fillRect(0, 700, 1024, 220); }); line(d, 13); line(`M ${X(236)} 836 L ${X(322)} 857`, 6); });
+  // bàn tay trái đặt lên bắp tay phải
+  g.save(); g.translate(690, 874); g.rotate(-0.14); g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 12; g.beginPath(); g.ellipse(0, 0, 40, 30, 0, 0, 7); g.fill(); g.stroke();
+  g.lineWidth = 6; [[-4, -26, 4, -6], [12, -24, 18, -4], [26, -16, 30, 2]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }); g.restore();
+  // ---------- tai + đầu ----------
+  [282, 742].forEach((x) => { g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 13; g.beginPath(); g.ellipse(x, 452, 27, 38, 0, 0, 7); g.fill(); g.stroke(); g.lineWidth = 6; g.beginPath(); g.arc(x + (x < 512 ? 4 : -4), 452, 14, x < 512 ? 1.7 : -1.44, x < 512 ? 4.6 : 1.44); g.stroke(); });
+  const HEAD = 'M 278 430 C 278 300 382 202 512 202 C 642 202 746 300 746 430 C 746 562 642 658 512 658 C 382 658 278 562 278 430 Z';
+  fill(HEAD, '#ffffff');
+  clipIn(HEAD, () => { const s = g.createRadialGradient(440, 380, 150, 512, 430, 300); s.addColorStop(0, 'rgba(120,135,190,0)'); s.addColorStop(1, 'rgba(120,135,190,.30)'); g.fillStyle = s; g.fillRect(250, 180, 520, 500);
+    g.fillStyle = 'rgba(120,135,190,.14)'; g.beginPath(); g.ellipse(700, 560, 190, 170, -0.5, 0, 7); g.fill();
+    g.fillStyle = 'rgba(60,50,70,.09)'; g.fill(P('M 300 296 C 380 250 640 250 730 296 L 730 340 C 640 300 380 300 300 340 Z')); });                     // bóng tóc đổ lên trán
+  line(HEAD, 15);
+  // ---------- mặt ----------
+  g.fillStyle = 'rgba(255,110,125,.34)'; [[384, 520], [640, 520]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 40, 24, 0, 0, 7); g.fill(); });
+  [[432, 446], [592, 446]].forEach(([x, y]) => { g.fillStyle = INK; g.beginPath(); g.ellipse(x, y, 26, 34, 0, 0, 7); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x - 9, y - 13, 10, 0, 7); g.fill(); g.beginPath(); g.arc(x + 9, y + 11, 5, 0, 7); g.fill();
+    line(`M ${x - 36} ${y - 26} Q ${x} ${y - 52} ${x + 36} ${y - 26}`, 9);                                                                                // mí trên
+  });                                                       // nếp cười dưới mắt
+  fill('M 384 384 C 410 356 450 352 478 368 C 450 366 414 372 388 394 Z', INK); fill('M 640 384 C 614 356 574 352 546 368 C 574 366 610 372 636 394 Z', INK);   // lông mày
+  const MOUTH = 'M 434 524 Q 512 556 590 524 Q 584 604 512 612 Q 440 604 434 524 Z';
+  fill(MOUTH, '#4a1620');
+  clipIn(MOUTH, () => { g.fillStyle = '#ff7b93'; g.beginPath(); g.ellipse(516, 612, 52, 30, 0, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.fill(P('M 430 518 Q 512 552 594 518 L 594 546 Q 512 580 430 546 Z')); });
+  line(MOUTH, 12); line('M 422 516 Q 430 524 434 536', 7); line('M 602 516 Q 594 524 590 536', 7);
+  // ---------- tóc soft quiff ----------
+  const BASE = 'M 290 448 C 280 420 272 380 280 340 C 262 250 320 112 520 94 C 700 80 794 196 744 340 C 752 380 744 420 734 448 L 716 356 C 668 304 590 278 500 282 C 410 288 345 320 312 364 Z';
+  let gr = g.createLinearGradient(300, 100, 700, 420); gr.addColorStop(0, '#3f2c23'); gr.addColorStop(1, '#231711'); g.fillStyle = gr; g.fill(P(BASE)); line(BASE, 15);
+  clipIn(BASE, () => { g.fillStyle = 'rgba(120,90,70,.5)'; g.fill(P('M 270 448 L 270 330 L 316 330 L 320 448 Z')); g.fill(P('M 754 448 L 754 330 L 708 330 L 704 448 Z'));       // hai bên cắt ngắn, sáng màu hơn
+    [300, 312, 324].forEach((x, i) => line(`M ${x} ${350 + i * 6} L ${x - 4} ${430}`, 3, 'rgba(30,20,15,.45)')); [724, 712, 700].forEach((x, i) => line(`M ${x} ${350 + i * 6} L ${x + 4} ${430}`, 3, 'rgba(30,20,15,.45)')); });
+  const LOCKS = [['M 322 352 C 314 240 420 138 604 126 C 520 170 452 232 430 298 Z', '#4a3529', '#6b4f3e'], ['M 430 298 C 450 214 560 148 706 150 C 644 190 572 240 546 284 Z', '#573f31', '#7a5b48'], ['M 546 284 C 580 230 662 190 750 232 C 702 252 652 268 640 294 Z', '#463226', '#654a3a']];
+  LOCKS.forEach(([d, c1, c2]) => { gr = g.createLinearGradient(380, 300, 640, 120); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fill(P(d)); line(d, 9); });
+  ['M 346 322 C 350 244 430 172 540 146', 'M 372 318 C 384 258 440 204 512 176', 'M 452 282 C 480 222 560 176 650 162', 'M 476 280 C 506 236 566 204 626 190', 'M 566 274 C 600 238 660 214 716 228']
+    .forEach((d, i) => line(d, i % 2 ? 4 : 6, i % 2 ? 'rgba(255,225,195,.22)' : 'rgba(255,225,195,.42)'));
+  line('M 356 196 C 430 124 560 104 684 134', 26, 'rgba(255,255,255,.16)'); line('M 392 170 C 450 128 540 114 620 124', 9, 'rgba(255,255,255,.3)');   // vệt bóng tóc
+  line('M 604 98 C 622 68 654 60 672 70', 8); line('M 562 94 C 566 64 592 50 610 52', 7);                                                             // vài sợi tóc tơ
+}
+const sparkle = (g, x, y, r, a = 0.9) => { g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r, y); g.quadraticCurveTo(x, y, x, y - r); g.fill(); };
+function background(g, c1, c2, halo) {
+  const a = g.createLinearGradient(0, 0, 1024, 1024); a.addColorStop(0, c1); a.addColorStop(1, c2); g.fillStyle = a; g.fillRect(0, 0, 1024, 1024);
+  g.save(); g.translate(512, 440); for (let i = 0; i < 18; i++) { g.rotate(Math.PI / 9); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-58, -1000); g.lineTo(58, -1000); g.fill(); } g.restore();
+  const h = g.createRadialGradient(512, 440, 120, 512, 440, 470); h.addColorStop(0, halo); h.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = h; g.fillRect(0, 0, 1024, 1024);
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 6; g.beginPath(); g.arc(512, 440, 392, 0, 7); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 3; g.beginPath(); g.arc(512, 440, 440, 0, 7); g.stroke();
+  [[150, 190, 30], [878, 250, 22], [120, 620, 18], [900, 700, 28], [820, 110, 14], [210, 850, 14]].forEach(([x, y, r]) => sparkle(g, x, y, r));
+  [[90, 330, 9], [940, 470, 7], [250, 90, 6], [760, 900, 8], [330, 960, 5]].forEach(([x, y, r]) => { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+  const v = g.createRadialGradient(512, 480, 430, 512, 512, 780); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,30,.34)'); g.fillStyle = v; g.fillRect(0, 0, 1024, 1024);
+}
+[['#ffb347', '#ff5e62', 'rgba(255,245,200,.75)'], ['#36d1dc', '#4a6cf7', 'rgba(220,250,255,.7)'], ['#1b2a4e', '#0d1326', 'rgba(110,190,255,.55)']].forEach(([c1, c2, halo]) => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1024; cv.style.display = 'block'; document.body.appendChild(cv); const g = cv.getContext('2d');
+  background(g, c1, c2, halo);
+  const off = document.createElement('canvas'); off.width = 1024; off.height = 1100; character(off.getContext('2d'));
+  const sil = document.createElement('canvas'); sil.width = 1024; sil.height = 1100; const s = sil.getContext('2d'); s.drawImage(off, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#ffffff'; s.fillRect(0, 0, 1024, 1100);
+  const Y = 26;                                                                                            // viền trắng kiểu hình dán + bóng đổ mềm
+  g.save(); g.shadowColor = 'rgba(0,0,40,.4)'; g.shadowBlur = 40; g.shadowOffsetY = 16; g.drawImage(sil, 0, Y); g.restore();
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.drawImage(sil, Math.cos(a) * 11, Y + Math.sin(a) * 11); }
+  g.drawImage(off, 0, Y);
+});
+window.__ready = true;
+</script>

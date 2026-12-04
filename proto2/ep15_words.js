@@ -1,0 +1,3 @@
+(W) => { const o = []; const M = { 'tho': 'Thor', 'lô-ki': 'Loki', 'a-ven-giơ': 'Avengers', 'niu': 'New', 'oóc': 'York' };
+  const num = ['một', 'nghìn', 'chín', 'trăm', 'tám', 'mươi', 'sáu'];
+  for (let i = 0; i < W.length; i++) { if (num.every((n, k) => W[i + k] && W[i + k].w.toLowerCase().replace(/[^\p{L}-]/gu, '') === n)) { const e = W[i + 6]; o.push({ ...W[i], w: '1986' + (/[,.]/.exec(e.w) || [''])[0], end: e.end }); i += 6; continue; } const b = W[i].w, k = b.toLowerCase().replace(/[^\p{L}-]/gu, ''); o.push(M[k] ? { ...W[i], w: M[k] + (/[,.!?]+$/.exec(b) || [''])[0] } : W[i]); } return o; }

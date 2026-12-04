@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#c9b79a"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 9:  node proto2/shot_page.mjs ep9_cast.html out/ep9/duyet_nhan_vat.jpg
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.25, ink: '#241726', shade: 0.16, lump: 0.6, fs: 0.84, limb: 0.95, eyeY: -22, eyeA: 0.9, lidW: 1.15, eyeS: 1.08, hk: 0.72, thick: 0.5, noHi: 1, hand: 1.55, limbMix: 0.78, bodyGrad: 0.38 });   // kiểu RicksClips: đầu nhỏ hơn, thân dài, viền nâu sẫm
+import { BAN, SEP, CHU, MOI, DN, kit9, BORED } from './ep9_cast.js';
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1460, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const SL = { eyes: 'closed', brows: false, mouth: 'dash', mouthY: 22 };
+const rows = [
+  ['"BẠN" — nhân viên trẻ: các góc quay, đọc truyện, gác chân, ngơ ngác', [0, 40, 90, 140, 180].map((d) => v(BAN, {}, d)).concat([v(BAN, { ...P('hold', 'hold', { eyes: 'happy', brows: false, mouth: 'smile' }), prop: kit9({ comic: 'R' }) }, 10), v(BAN, P('chin', 'down', { eyes: 'wide', brows: true, browUp: 8, mouth: 'o', sweat: true }), -15)])],
+  ['SẾP — lúc nào cũng cười', [0, 40, 90, 140, 180].map((d) => v(SEP, {}, d)).concat([v(SEP, P('point', 'hip'), 20), v(SEP, P('wave', 'down', { eyes: 'happy', glasses: true, mouth: 'laugh' }), -15)])],
+  ['ÔNG CHÚ TRONG GÓC — ba năm không làm gì', [0, 40, 90, 140, 180].map((d) => v(CHU, {}, d)).concat([v(CHU, { ...P('hold', 'down'), prop: kit9({ phone: 'L' }) }, 15), v(CHU, P('back', 'back', { eyes: 'happy', brows: false, mouth: 'laugh', mustache: '#cfcac0' }), -10)])],
+  ['NHÂN VIÊN MỚI + ĐỒNG NGHIỆP Ở VĂN PHÒNG', [v(MOI), v(MOI, {}, 40), v(MOI, { ...P('hold', 'hold'), prop: kit9({ box: 'R' }) }, -20), v(DN[0]), v(DN[1]), v(DN[2]), v(DN[0], P('chin', 'down', { ...BORED, eyes: 'bored', lidSlant: 6 }), 30)]],
+];
+const HEADH = 64; cv.width = 7 * CW * S; cv.height = rows.length * (CROP * S + HEADH); const g = cv.getContext('2d');
+g.fillStyle = '#c9b79a'; g.fillRect(0, 0, cv.width, cv.height);
+rows.forEach(([name, r], j) => { const y0 = j * (CROP * S + HEADH); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -200); drawChar(g, sp); g.restore(); }); });
+window.__ready = true;
+</script>

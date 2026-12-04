@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#9fc4dd}canvas{display:block}</style>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+// Phim thử để duyệt độ mượt khi nhân vật xoay / quay đầu / cúi:  node proto2/render_ep.mjs video turn_anim.html 1
+import { drawChar, merge, blendSpec, CW, CH } from './chars3.js';
+const THO = { seed: 11, hair: { style: 'messy', color: '#3a2a22' }, outfit: { type: 'apron', color: '#35a59a', apron: '#8a5a34' }, face: { eyes: 'dot', mouth: 'smile' } };
+const LAO = { seed: 91, hat: 'nonla', hair: { style: 'buzz', color: '#6a645e' }, outfit: { type: 'baba', color: '#7b6a4c', sash: '#3f6b4a' }, face: { eyes: 'dot', mouth: 'smile', mustache: '#cfcfd4', stubble: true } };
+const CHU = { seed: 97, hair: { style: 'side', color: '#1e1e24' }, outfit: { type: 'polo', color: '#c8452f', trim: '#f2c230', accent: '#2a2622', badge: '#f2c230' }, pose: { armL: 'hip', armR: 'hip' }, face: { eyes: 'lid', mouth: 'smirk', brow: -8, mustache: true } };
+const NU = { seed: 73, hair: { style: 'bun', color: '#2a2a2a' }, outfit: { type: 'baba', color: '#8c4a6b', sash: '#f5f0e1' }, face: { eyes: 'happy', mouth: 'laugh', blush: true } };
+const CAST = [THO, LAO, CHU, NU], S = 0.40, g = document.getElementById('c').getContext('2d');
+const sm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, lerp = (a, b, k) => a + (b - a) * k;
+const LABEL = [[0, 'XOAY CẢ NGƯỜI 360°'], [6, 'QUAY ĐẦU TRÁI – PHẢI'], [10, 'CÚI NGƯỜI – NGẨNG LÊN'], [14, 'QUAY ĐI RỒI NGOÁI LẠI']];
+window.DURATION = 18; window.CUTS = [0, 6, 10, 14];
+window.renderAt = (t) => {
+  g.fillStyle = '#9fc4dd'; g.fillRect(0, 0, 1080, 1920);
+  g.fillStyle = '#7fa9c4'; g.fillRect(0, 880, 1080, 14); g.fillRect(0, 1700, 1080, 14);
+  let o = {};
+  if (t < 6) o = { turn: Math.PI * 2 * sm(t / 5.6) };
+  else if (t < 10) { const u = t - 6; o = { turn: 0.35 * Math.sin(u * 1.57), hturn: 1.25 * Math.sin(u * 1.57) }; }
+  else if (t < 14) { const u = t - 10, b = 0.75 * sm(u / 1.2) * (1 - sm((u - 2.2) / 1.2)); o = { turn: 1.2, pose: { bow: b, armL: 'low', armR: 'low' } }; }
+  else { const u = t - 14, a = Math.PI * sm(u / 1.4), look = sm((u - 1.8) / 0.7) * (1 - sm((u - 3.0) / 0.7)); o = { turn: a - 0.5 * look, hturn: a - 1.9 * look }; }
+  CAST.forEach((b, i) => { const sp = merge(merge(b, { pose: { ...(b.pose || {}), ...(o.pose || {}) } }), { turn: o.turn, hturn: o.hturn ?? o.turn });
+    g.save(); g.translate(60 + (i % 2) * 500 - 40, 150 + Math.floor(i / 2) * 820); g.scale(S, S); drawChar(g, sp); g.restore(); });
+  const lb = LABEL.filter((l) => t >= l[0]).pop()[1]; g.fillStyle = '#17171c'; g.font = '900 54px "Segoe UI"'; g.textAlign = 'center'; g.fillText(lb, 540, 110);
+};
+window.renderAt(Number(new URLSearchParams(location.search).get('t') || 0)); window.__ready = true;
+</script>

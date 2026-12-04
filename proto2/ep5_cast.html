@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#a9c3a0"><canvas id="c"></canvas>
+<script type="module">
+// Bảng duyệt nhân vật tập 5:  node proto2/shot_page.mjs ep5_cast.html out/ep5/duyet_nhan_vat.jpg
+import { drawChar, merge, CW } from './chars3.js';
+import { NA, NAVAR, BA, BAVAR, BAC, CHU, HXVAR } from './ep5_cast.js';
+import { fxX, fxOK, fxTimer, fxSkin } from './ep5_fx.js';
+const D = (d) => d * Math.PI / 180, S = 0.44, CROP = 1010, cv = document.getElementById('c');
+const v = (b, o, turn = 0, x = {}) => merge(merge(b, o), { turn: D(turn), ...x });
+const rows = [
+  ['BÉ NA — các góc quay, lúc bị bỏng', [0, 40, 90, 140, 180].map((d) => v(NA, {}, d)).concat([v(NA, NAVAR.hurt, -10), v(NA, NAVAR.ouch, 20)])],
+  ['BÉ NA — xả nước mát, che vải sạch', [v(NA, NAVAR.tap, 0), v(NA, NAVAR.tapcalm, 25), v(NA, NAVAR.tapok, -20), v(NA, NAVAR.tap, 60), v(NA, NAVAR.wrap, 0), v(NA, NAVAR.walk, 40), v(NA, NAVAR.wrap, -30)]],
+  ['BÀ — các góc quay', [0, 40, 90, 140, 180].map((d) => v(BA, {}, d)).concat([v(BA, BAVAR.panic, 0), v(BA, BAVAR.tube, -20)])],
+  ['BÀ — biểu cảm', [v(BA, BAVAR.oops, 20), v(BA, BAVAR.guide, 30), v(BA, BAVAR.watch, -30), v(BA, BAVAR.ask, 0), v(BA, BAVAR.away, 20), v(BA, BAVAR.glad, -15), v(BA, BAVAR.guide, -50)]],
+  ['HÀNG XÓM — bác (nước mắm), chú (đá lạnh) — cùng người với tập 3', [v(BAC, {}), v(BAC, HXVAR.bottle, -15), v(BAC, HXVAR.bottleX, 15), v(CHU, {}), v(CHU, HXVAR.ice, 10), v(CHU, HXVAR.iceX, -15), v(CHU, HXVAR.learn, 30)]],
+];
+const HEADH = 64, RH = CROP * S + HEADH, FXH = 620; cv.width = 7 * CW * S; cv.height = rows.length * RH + HEADH + FXH; const g = cv.getContext('2d');
+g.fillStyle = '#a9c3a0'; g.fillRect(0, 0, cv.width, cv.height);
+const head = (name, y0) => { g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2); };
+rows.forEach(([name, r], j) => { const y0 = j * RH; head(name, y0);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, CROP * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -130); drawChar(g, sp); g.restore(); }); });
+// hàng minh hoạ
+{ const y0 = rows.length * RH, y = y0 + HEADH + 40, W = cv.width; head('HÌNH MINH HOẠ — dấu sai / đúng, đồng hồ 20 phút, mặt cắt da: nóng ăn sâu → nước mát kéo nóng ra', y0);
+  fxX(g, 150, y + 150, 190); fxOK(g, 150, y + 400, 190);
+  fxTimer(g, 520, y + 150, 150, 1200); fxTimer(g, 520, y + 400, 150, 432);
+  const sw = (W - 800 - 3 * 40) / 3; [[0.35, 0], [1, 0], [1, 0.9]].forEach(([h, c], i) => fxSkin(g, 800 + i * (sw + 40), y, sw, 540, h, c, 0.4 + i)); }
+window.__ready = true;
+</script>

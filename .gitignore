@@ -1,0 +1,11 @@
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.wav
+*.mp3
+*.mp4
+proto2/out/**/frames/
+proto2/out/**/*.jpg
+proto2/out/**/*.png
+proto2/bb.jpg

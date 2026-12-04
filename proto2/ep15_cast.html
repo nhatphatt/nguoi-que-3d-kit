@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#c9b79a"><canvas id="c"></canvas>
+<script type="module">
+import { drawChar, merge, CW, setStyle } from './chars3.js';
+setStyle({ jit: 0.12, w: 1.25, ink: '#241726', shade: 0.16, lump: 0.6, fs: 0.84, limb: 0.95, eyeY: -22, eyeA: 0.9, lidW: 1.15, eyeS: 1.08, hk: 0.72, thick: 0.5, noHi: 1, hand: 1.55, limbMix: 0.78, bodyGrad: 0.44, cel: 0.26, hair2: 1, face9: 1 });
+import { THOR, THORB, ECHTS, ECHTSH, LOKI, phep, GAI, GAIP, QUAN, SAO, VOL, ASG, ECHTHOR, ECHPUD, ECHVUA, ECHLOI, ECHLINH, THROG, CHUOT, SAU, DE, giu } from './ep15_cast.js';
+const D = (d) => d * Math.PI / 180, cv = document.getElementById('c');
+const v = (b, o = {}, turn = 0) => merge(merge(b, o), { turn: D(turn) });
+const P = (armL, armR, face = {}, x = {}) => ({ pose: { armL, armR, ...x }, face });
+const C = (b, o) => ({ ...b, cow: { ...b.cow, ...o } });
+const S = 0.44, CROP = 1560;
+const rows = [
+  ['THOR — áo choàng đỏ, mũ cánh, râu vàng', [0, 40, 90, 140, 180].map((d) => v(THOR, {}, d)).concat([v(THORB, {}, 10), v(THOR, { ...P('shrug', 'shrug', { eyes: 'wide', browUp: 10 }) }, -15)])],
+  ['ẾCH THẦN SẤM — lúc nhấc được búa', [0, 40, 90, 140, 180].map((d) => v(ECHTS, {}, d)).concat([v(ECHTSH, {}, 8), v(ECHTS, { ...P('point', [[110, 110, 40], [190, 20, 70]], {}, { legs: 'walk', lean: 30 }) }, 35)])],
+  ['LOKI — mũ sừng, áo xanh', [0, 40, 90, 140, 180].map((d) => v(LOKI, {}, d)).concat([v(LOKI, { ...P('down', 'reach', { eyes: 'wide', mouth: 'grin' }), prop: phep({ hands: 'R' }) }, 30), v(LOKI, P([[150, -50, 20], [210, -240, 30]], [[150, -50, 20], [210, -240, 30]], { eyes: 'wide', mouth: 'shout', brow: 6, sweat: true }), -10)])],
+  ['CÔ GÁI (hình 3: trúng phép)  +  ÔNG QUẢN GIA  +  KẺ THỔI SÁO', [v(GAI), v(GAI, {}, 40), v(GAIP, {}, 15), v(QUAN), v(QUAN, {}, 40), v(SAO), v(SAO, {}, 35)]],
+  ['VOLSTAGG (bạn Thor)  +  DÂN ASGARD', [v(VOL), v(VOL, {}, 40), v(VOL, P([[150, -50, 20], [210, -240, 30]], [[150, -50, 20], [210, -240, 30]]), -10), v(ASG[0]), v(ASG[1]), v(ASG[2]), v(ASG[1], {}, 180)]],
+];
+const HEADH = 64, NC = Math.max(...rows.map((r) => r[1].length)); cv.width = NC * CW * S; cv.height = rows.reduce((a, r) => a + (r[2] || CROP) * S + HEADH, 0); const g = cv.getContext('2d');
+g.fillStyle = '#c9b79a'; g.fillRect(0, 0, cv.width, cv.height); let y0 = 0;
+rows.forEach(([name, r, crop, lx]) => { const H = (crop || CROP); if (lx) setStyle({ lightX: lx }); g.fillStyle = '#17171c'; g.fillRect(0, y0, cv.width, HEADH - 8); g.fillStyle = '#fff'; g.font = '800 34px "Segoe UI"'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(name, 28, y0 + (HEADH - 8) / 2);
+  r.forEach((sp, i) => { g.save(); g.beginPath(); g.rect(i * CW * S, y0 + HEADH, CW * S, H * S); g.clip(); g.translate(i * CW * S, y0 + HEADH); g.scale(S, S); g.translate(0, -(1660 - H)); drawChar(g, sp); g.restore(); }); y0 += H * S + HEADH; });
+window.__ready = true;
+</script>

@@ -1,0 +1,276 @@
+
+// =====================================================================
+// TẬP 11 — phần chung (lấy từ tập 8, 9, 10)
+// =====================================================================
+let CAMH = 0;
+const _v = new THREE.Vector3();
+const puffTex = canvasTex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.95)'); r.addColorStop(0.55, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+const spr = (p, col, op = 1, add = false, map = puffTex) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color: col, transparent: true, depthWrite: false, opacity: op, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, fog: false })); p.add(s); return s; };
+const ctex = (w, h, fn, rep) => { const t = canvasTex(w, h, fn); if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); } t.anisotropy = 16; return t; };
+const pm = (map, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.85, ...o });
+const bm = (map, k = 1) => new THREE.MeshBasicMaterial({ map, color: new THREE.Color(k, k, k) });
+const ry = (m, a) => { m.rotation.y = a; return m; };
+const noSh = (m) => { m.castShadow = false; return m; };
+const emo = (ch) => canvasTex(160, 160, (g, w, h) => { g.clearRect(0, 0, w, h); g.font = '112px "Segoe UI Emoji"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, w / 2, h / 2 + 8); });
+const txt = (s, w, h, o = {}) => canvasTex(w, h, (g) => { g.clearRect(0, 0, w, h); if (o.bg) { g.fillStyle = o.bg; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, o.r ?? 18); g.fill(); } g.fillStyle = o.color || '#17171c'; g.font = o.font || `900 ${Math.round(h * 0.6)}px "Segoe UI"`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, w / 2, h / 2 + 4, w - 28); });
+const BRASS = metal('#c9a04a', { roughness: 0.35 }), IRON = metal('#3a3352', { roughness: 0.55 }), STEEL = metal('#b9c0cc', { roughness: 0.25 }), COPPER = metal('#c9713a', { roughness: 0.4 }), DARKW = paint('#4d2725', { roughness: 0.8 }), MIDW = paint('#7a5232', { roughness: 0.8 }), LITEW = paint('#a87a4a', { roughness: 0.8 });
+
+const coneTex = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const lightCone = (p, x, yTop, z, h, r, col, op) => { const m = mesh(p, new THREE.CylinderGeometry(0.12, r, h, 40, 1, true), new THREE.MeshBasicMaterial({ map: coneTex, color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }), x, yTop - h / 2, z, false); m.userData.noInk = true; m.renderOrder = 3; return m; };
+const spotAt = (p, x, y, z, col, I, ang, sh) => { const s = new THREE.SpotLight(col, O3D ? I * 4.6 : I, 18, ang, 0.8, O3D ? 2 : 1.2); s.position.set(x, y, z); s.target.position.set(x, 0, z); if (sh) { s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.bias = -0.0006; } p.add(s, s.target); return s; };
+const shade9 = (hex, k) => { const c = new THREE.Color(hex); return '#' + c.multiplyScalar(1 + k).getHexString(); };
+// =====================================================================
+// TẬP 9 "Căn phòng đuổi việc": phố Tokyo buổi sáng (SETS.pho) + văn phòng mở (SETS.vp) + phòng đuổi việc (SETS.phong)
+// Theo skill nguoi-que-3d-short: mảng màu phẳng + đường kẻ mảnh nhạt hơn nét mực, vật tối có màu, không hạt nhiễu.
+// Tỉ lệ: nhân vật cao ~3.4 đơn vị (~1.7 m) => 1 đơn vị ~ 0.5 m.
+// =====================================================================
+const R9 = (() => { let s = 9091; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
+const flatTex = (w, h, base, fn, rep) => ctex(w, h, (g) => { g.fillStyle = base; g.fillRect(0, 0, w, h); fn(g, w, h); }, rep);
+// đường kẻ "vẽ tay": nét mảnh, màu tối hơn nền nhưng không đen
+const seam = (g, x0, y0, x1, y1, c, w = 4) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+const NOINK = (o) => { o.traverse((m) => { m.userData.noInk = true; }); return o; };
+const CLOUDTEX = canvasTex(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); [[70, 78, 46], [120, 60, 56], [176, 80, 40], [128, 90, 60]].forEach(([x, y, r]) => { g.fillStyle = '#fbf8f1'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }); g.fillStyle = '#e1e5f3'; g.fillRect(20, 92, 216, 40); g.fillStyle = '#c3cbe9'; g.fillRect(20, 112, 216, 16); g.clearRect(0, 118, w, 10); });
+// cửa kính nhìn ra phố ban ngày (vẽ phẳng: trời xanh -> nhà cao tầng)
+const cityDay = (w, h, seed = 1) => ctex(w, h, (g) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5e93d9'); gr.addColorStop(0.7, '#9fb6e6'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  [[0.2, 0.18], [0.7, 0.1]].forEach(([x, y]) => { g.drawImage(CLOUDTEX.image, x * w - 90, y * h, 180, 90); });
+  let x = -20; let k = seed; while (x < w) { k = (k * 7 + 3) % 11; const bw = 70 + k * 9, bh = h * (0.3 + (k % 5) * 0.09); const col = ['#c8cfe0', '#b7c2da', '#d9d2c4', '#a9b7d1', '#cdd6e6'][k % 5]; g.fillStyle = col; g.fillRect(x, h - bh, bw, bh); g.fillStyle = 'rgba(70,90,150,.35)'; for (let yy = h - bh + 12; yy < h - 8; yy += 18) for (let xx = x + 8; xx < x + bw - 10; xx += 16) g.fillRect(xx, yy, 9, 10); g.fillStyle = 'rgba(40,50,100,.18)'; g.fillRect(x + bw * 0.72, h - bh, bw * 0.28, bh); x += bw + 6; } });
+
+const vsign = (txt9, bg, fg) => ctex(128, 512, (g, w, h) => { g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 10); g.fill(); g.strokeStyle = 'rgba(40,20,30,.6)'; g.lineWidth = 6; g.stroke(); g.fillStyle = fg; g.font = '900 86px "Yu Gothic", "Meiryo", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; [...txt9].forEach((ch, i) => g.fillText(ch, w / 2, 70 + i * 104)); });
+// =====================================================================
+// TẬP 11 "Cái mũi cứu London" (1858): bờ sông Thames + toà quốc hội (SETS.song), phòng họp (SETS.hop),
+// phố London (SETS.pho), công trường cống (SETS.cong). Chất liệu PBR CC0 Poly Haven (có bản đồ gồ ghề) + mô hình CC0 Kenney.
+// Tỉ lệ: nhân vật cao ~3.4 đơn vị (~1.7 m) => 1 đơn vị ~ 0.5 m.
+// =====================================================================
+const SO = SETS.song, HO = SETS.hop, PS = SETS.pho, CG = SETS.cong;
+const P = (name, rep, o = {}) => Wd.pbr(name, rep, o);
+const STONE = (rep, c = '#e8d6a8') => P('castle_brick_02_white', rep, { color: c });
+const BUMP = (name, rep, c) => { const m = P(name, rep, { color: c }); m.map = null; return m; };   // chỉ lấy độ gồ ghề, màu phẳng sáng
+const R11 = (() => { let s = 1858; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
+const GLTFL = new GLTFLoader(), KN = {};
+await Promise.all([['pirate-kit', ['boat-row-large', 'boat-row-small', 'barrel', 'crate', 'crate-bottles', 'structure-platform-dock', 'tool-shovel', 'bottle-large', 'flag']], ['retro-urban-kit', ['scaffolding-structure', 'scaffolding-poles', 'scaffolding-floor', 'pallet', 'detail-bricks-type-a', 'detail-bricks-type-b', 'planks']], ['castle-kit', ['bridge-straight-pillar', 'tower-square-roof', 'flag-banner-long']], ['nature-kit', ['tree_oak', 'tree_default', 'plant_bush', 'rock_smallA', 'log']], ['furniture-kit', ['cardboardBoxClosed']], ['food-kit', ['apple', 'bread', 'cabbage', 'carrot', 'fish']]]
+  .flatMap(([kit, ns]) => ns.map(async (n) => { try { const g = await GLTFL.loadAsync(`./assets/kenney/${kit}/${n}.glb`); g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); KN[n] = g.scene; } catch (e) { console.log('thieu mo hinh', kit, n); } })));
+function kn(p, n, x, y, z, h, ry = 0, byMax = false) { const src = KN[n]; if (!src) return null; const b = new THREE.Box3().setFromObject(src), sz = b.getSize(new THREE.Vector3()), sc = h / Math.max(0.001, byMax ? Math.max(sz.x, sz.y, sz.z) : sz.y), m = src.clone(true); m.scale.setScalar(sc); m.position.set(x - (b.min.x + b.max.x) / 2 * sc * Math.cos(ry), y - b.min.y * sc, z + (b.min.x + b.max.x) / 2 * sc * Math.sin(ry)); m.rotation.y = ry; p.add(m); return m; }
+// IRON, BRASS lấy từ phần đầu chung
+// ô cửa sổ Gothic (vòm nhọn, song đá, kính xanh tối phản chiếu trời)
+const gothWin = (w, h, lit = false) => canvasTex(256, 512, (g) => { g.fillStyle = '#d9c38e'; g.fillRect(0, 0, 256, 512); g.fillStyle = lit ? '#ffe3a0' : '#2b3550'; g.beginPath(); g.moveTo(28, 500); g.lineTo(28, 150); g.quadraticCurveTo(30, 40, 128, 18); g.quadraticCurveTo(226, 40, 228, 150); g.lineTo(228, 500); g.closePath(); g.fill();
+  g.fillStyle = lit ? 'rgba(255,255,255,.25)' : 'rgba(150,190,240,.35)'; g.fillRect(40, 170, 50, 300); g.strokeStyle = '#c8b07a'; g.lineWidth = 12; [[128, 60, 128, 500], [28, 260, 228, 260], [28, 380, 228, 380]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+  g.lineWidth = 8; g.beginPath(); g.arc(128, 120, 40, 0, 7); g.stroke(); g.strokeStyle = '#8a7650'; g.lineWidth = 6; g.beginPath(); g.moveTo(28, 500); g.lineTo(28, 150); g.quadraticCurveTo(30, 40, 128, 18); g.quadraticCurveTo(226, 40, 228, 150); g.lineTo(228, 500); g.stroke(); });
+const GWIN = gothWin(), GWINL = gothWin(0, 0, true);
+// cột đèn khí đốt thời Victoria
+function gasLamp(p, x, z, h = 7, lit = false) { const g = group(p, x, 0, z); cyl(g, 0.26, 0.3, 0.5, IRON, 0, 0.25, 0, 10); cyl(g, 0.11, 0.14, h, IRON, 0, h / 2, 0, 10); torus(g, 0.16, 0.04, IRON, 0, h * 0.75, 0).rotation.x = Math.PI / 2; box(g, 0.7, 0.08, 0.08, IRON, 0, h - 0.3, 0);
+  const lan = group(g, 0, h + 0.3, 0); cyl(lan, 0.05, 0.36, 0.3, IRON, 0, 0.55, 0, 4).rotation.y = Math.PI / 4; const gl = mesh(lan, new THREE.CylinderGeometry(0.3, 0.22, 0.6, 4), new THREE.MeshStandardMaterial({ color: '#fff2c8', emissive: '#ffd27a', emissiveIntensity: lit ? 1.4 : 0.25, transparent: true, opacity: 0.85 }), 0, 0.1, 0, false); gl.rotation.y = Math.PI / 4; cyl(lan, 0.24, 0.24, 0.06, IRON, 0, -0.2, 0, 4).rotation.y = Math.PI / 4; sph(lan, 0.06, IRON, 0, 0.75, 0); return g; }
+// lan can sắt dọc bờ
+function railing(p, x0, x1, z, h = 2.0) { box(p, x1 - x0, 0.1, 0.1, IRON, (x0 + x1) / 2, h, z); box(p, x1 - x0, 0.06, 0.06, IRON, (x0 + x1) / 2, h * 0.45, z); for (let x = x0; x <= x1; x += 0.5) { cyl(p, 0.035, 0.035, h, IRON, x, h / 2, z, 6); if (Math.round(x * 2) % 8 === 0) { cyl(p, 0.09, 0.09, h + 0.2, IRON, x, (h + 0.2) / 2, z, 8); sph(p, 0.12, IRON, x, h + 0.25, z); } } }
+// khói / khí hôi (sprite mờ)
+const FUMES = [], SMOKES = [];
+
+// ============================== BỜ SÔNG THAMES + TOÀ QUỐC HỘI ==============================
+{ // mặt sông đục xanh nâu (sẽ gợn nhẹ trong update), rác nổi
+  const wtex = canvasTex(512, 512, (g) => { g.fillStyle = '#5d6236'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 260; i++) { g.fillStyle = ['rgba(120,110,60,.25)', 'rgba(40,50,30,.25)', 'rgba(150,140,90,.18)'][i % 3]; g.beginPath(); g.ellipse(R11() * 512, R11() * 512, 10 + R11() * 40, 3 + R11() * 6, 0, 0, 7); g.fill(); } });
+  wtex.wrapS = wtex.wrapT = THREE.RepeatWrapping; wtex.repeat.set(10, 6); globalThis.RIVERTEX = wtex;
+  const w = mesh(SO, new THREE.PlaneGeometry(400, 120, 1, 1), new THREE.MeshStandardMaterial({ map: wtex, normalMap: P('brown_mud_02', [30, 18]).normalMap, normalScale: new THREE.Vector2(0.35, 0.35), roughness: 0.25, metalness: 0.05, color: '#a9a77a' }), 0, -2.2, -40, false); w.rotation.x = -Math.PI / 2; w.receiveShadow = true;
+  // váng bẩn + rác nổi
+  for (let i = 0; i < 40; i++) { const s = mesh(SO, new THREE.CircleGeometry(0.6 + R11() * 1.8, 12), new THREE.MeshStandardMaterial({ color: ['#7a6a3a', '#6b7a3a', '#8a7a4a'][i % 3], roughness: 1, transparent: true, opacity: 0.7 }), -60 + R11() * 120, -2.15, -4 - R11() * 50, false); s.rotation.x = -Math.PI / 2; s.scale.y = 0.5 + R11(); s.userData.noInk = true; }
+  for (let i = 0; i < 10; i++) { const b = kn(SO, i % 3 ? 'crate' : 'barrel', -50 + R11() * 100, -2.5, -6 - R11() * 40, 0.9, R11() * 6); if (b) b.rotation.z = 0.3 + R11(); }
+  // kè đá phía gần + lối đi đá lát + lan can + đèn khí + ghế
+  box(SO, 200, 4.4, 2.0, P('stacked_stone_wall', [60, 2], { color: '#cbbf9e' }), 0, -0.2, -0.6);
+  box(SO, 200, 0.5, 1.0, STONE([60, 1]), 0, 2.1, -1.0);
+  box(SO, 200, 0.3, 14, P('cobblestone_floor_01', [50, 4]), 0, 1.9, 7.0);
+  railing(SO, -90, 90, -1.2);
+  [-40, -24, -8, 8, 24, 40].forEach((x) => gasLamp(SO, x, -0.6));
+  [-30, 16].forEach((x) => { const b = group(SO, x, 2.05, 2.4); box(b, 3.2, 0.12, 0.8, P('dark_wooden_planks', [2, 1]), 0, 0.9, 0); box(b, 3.2, 0.8, 0.1, P('dark_wooden_planks', [2, 1]), 0, 1.4, 0.38); [-1.4, 1.4].forEach((dx) => box(b, 0.12, 0.9, 0.8, IRON, dx, 0.45, 0)); });
+  // ống xả bẩn từ kè đổ ra sông (câu 3)
+  globalThis.OUTFALL = [-18, 10, 34].map((x) => { const g = group(SO, x, 0.2, -1.4); const p = cyl(g, 0.55, 0.55, 1.6, P('old_stone_wall', [1, 1], { color: '#8a8070' }), 0, 0, -0.4, 16); p.rotation.x = Math.PI / 2; torus(g, 0.58, 0.12, IRON, 0, 0, -1.2).rotation.x = 0; const s = mesh(g, new THREE.CylinderGeometry(0.35, 0.55, 2.6, 10, 1, true), new THREE.MeshStandardMaterial({ color: '#6b5a2a', roughness: 0.4, transparent: true, opacity: 0.85 }), 0, -1.3, -1.4, false); s.userData.noInk = true; return s; });
+  // khí hôi xanh bốc lên mặt sông
+  for (let i = 0; i < 26; i++) { const f = spr(SO, ['#9fbf5a', '#b8c86a', '#7fa64a'][i % 3], 0, false); f.position.set(-50 + R11() * 100, 0, -6 - R11() * 40); f.userData.base = [f.position.x, f.position.z, R11() * 10]; FUMES.push(f); }
+}
+{ // toà quốc hội bên kia sông: dãy gian Gothic (trụ tường, cửa sổ nhọn, chóp nhọn, lan can răng cưa) + tháp đồng hồ + tháp Victoria
+  const PAL = group(SO, 0, -2.2, -78), stone = STONE([1, 2]), stoneR = STONE([4, 1], '#dcc694'), roofM = P('roof_slates_02', [8, 2], { color: '#6f7a86' });
+  const NB = 34, BW = 4.2;
+  box(PAL, NB * BW + 2, 3.2, 8, P('stacked_stone_wall', [30, 1], { color: '#b8a888' }), 0, 1.6, 4);   // nền kè phía sông
+  for (let i = 0; i < NB; i++) { const x = (i - (NB - 1) / 2) * BW, bay = group(PAL, x, 3.2, 0);
+    box(bay, BW, 24, 3, stoneR, 0, 12, 0);
+    [5, 12.5, 20].forEach((y, r) => { const wn = plane(bay, 2.4, r === 1 ? 6.2 : 5.0, new THREE.MeshStandardMaterial({ map: GWIN, roughness: 0.6 }), 0, y, 1.53); wn.castShadow = false; box(bay, 3.0, 0.35, 0.5, stone, 0, y - (r === 1 ? 3.3 : 2.7), 1.6); });
+    box(bay, 0.7, 26, 0.9, stone, BW / 2, 13, 1.7);                     // trụ tường
+    const pin = mesh(bay, new THREE.ConeGeometry(0.42, 3.2, 4), stone, BW / 2, 27.6, 1.7); pin.rotation.y = Math.PI / 4;   // chóp nhọn
+    for (let k = 0; k < 3; k++) box(bay, 0.8, 0.9, 0.6, stone, -BW / 2 + 0.7 + k * 1.4, 24.45, 1.3);   // răng cưa
+  }
+  box(PAL, NB * BW + 2, 6, 12, roofM, 0, 30, -4).rotation.x = 0;
+  // tháp đồng hồ (đầu phải) với mặt đồng hồ 4 phía + mái chóp
+  const CT = group(PAL, NB * BW / 2 + 6, 3.2, 1); box(CT, 9, 58, 9, stoneR, 0, 29, 0); for (let y = 6; y < 50; y += 6) [[0, 4.56, 0], [4.56, 0, Math.PI / 2], [-4.56, 0, -Math.PI / 2]].forEach(([dx, dz, r]) => { const w = plane(CT, 2.2, 4.4, new THREE.MeshStandardMaterial({ map: GWIN }), dx, y, dz); w.rotation.y = r; });
+  const face = canvasTex(256, 256, (g) => { g.fillStyle = '#f6efd8'; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.fill(); g.strokeStyle = '#2a2433'; g.lineWidth = 10; g.stroke(); g.fillStyle = '#2a2433'; for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; g.fillRect(128 + Math.sin(a) * 96 - 5, 128 - Math.cos(a) * 96 - 12, 10, 24); } g.lineWidth = 9; g.beginPath(); g.moveTo(128, 128); g.lineTo(128, 60); g.moveTo(128, 128); g.lineTo(176, 140); g.stroke(); });
+  box(CT, 11, 9, 11, stone, 0, 62.5, 0); [[0, 5.56, 0], [5.56, 0, Math.PI / 2], [-5.56, 0, -Math.PI / 2], [0, -5.56, Math.PI]].forEach(([dx, dz, r]) => { const f = plane(CT, 7, 7, new THREE.MeshStandardMaterial({ map: face, emissive: '#fff2c8', emissiveIntensity: 0.15 }), dx, 62.5, dz); f.rotation.y = r; });
+  const sp = mesh(CT, new THREE.ConeGeometry(7.6, 18, 4), P('roof_slates_02', [3, 3], { color: '#4f5a66' }), 0, 76, 0); sp.rotation.y = Math.PI / 4; [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([dx, dz]) => { const s = mesh(CT, new THREE.ConeGeometry(0.8, 7, 4), stone, dx, 70, dz); s.rotation.y = Math.PI / 4; });
+  // tháp Victoria (đầu trái): khối vuông to + 4 tháp góc
+  const VT = group(PAL, -NB * BW / 2 - 8, 3.2, -2); box(VT, 15, 64, 15, stoneR, 0, 32, 0); for (let y = 8; y < 58; y += 8) [[0, 7.56, 0], [7.56, 0, Math.PI / 2], [-7.56, 0, -Math.PI / 2]].forEach(([dx, dz, r]) => { const w = plane(VT, 3, 6, new THREE.MeshStandardMaterial({ map: GWIN }), dx, y, dz); w.rotation.y = r; });
+  [[-7, -7], [7, -7], [-7, 7], [7, 7]].forEach(([dx, dz]) => { cyl(VT, 1.4, 1.5, 70, stone, dx, 35, dz, 8); const c = mesh(VT, new THREE.ConeGeometry(1.7, 8, 8), P('roof_slates_02', [1, 1], { color: '#4f5a66' }), dx, 74, dz); });
+  kn(VT, 'flag-banner-long', 0, 64, 0, 9);
+  // tháp giữa nhỏ
+  const MT = group(PAL, -20, 3.2, -6); box(MT, 6, 40, 6, stoneR, 0, 20, 0); const ms = mesh(MT, new THREE.ConeGeometry(5, 16, 8), P('roof_slates_02', [2, 2], { color: '#4f5a66' }), 0, 48, 0);
+}
+{ // cầu Westminster (nhiều nhịp vòm) phía sau bên phải + bờ xa + tàu thuyền
+  const BR = group(SO, 105, -2.2, -40); BR.rotation.y = Math.PI / 2; const st = STONE([2, 1], '#cfc2a0');
+  for (let i = 0; i < 7; i++) { const x = (i - 3) * 12; box(BR, 3, 7, 7, st, x, 3.5, 0); const arch = mesh(BR, new THREE.TorusGeometry(4.6, 0.7, 6, 18, Math.PI), st, x + 6, 4.6, 0); arch.scale.z = 9; } box(BR, 90, 1.6, 8, st, 0, 8.6, 0); for (let x = -44; x <= 44; x += 2) box(BR, 0.5, 1.2, 0.5, st, x, 10, 3.6);
+  [-34, -6, 22].forEach((x, i) => { const b = kn(SO, i % 2 ? 'boat-row-small' : 'boat-row-large', x, -2.3, -14 - i * 6, 1.8, 0.4 + i, true); });
+  // khói ống khói thành phố phía xa
+  for (let i = 0; i < 14; i++) { const s = spr(SO, '#9a968c', 0.35, false); s.position.set(-120 + i * 18, 34 + R11() * 10, -120 - R11() * 30); s.scale.set(18, 10, 1); s.userData.base = [s.position.x, s.position.y, R11() * 10]; SMOKES.push(s); }
+  for (let i = 0; i < 18; i++) { const x = -130 + i * 15, h = 14 + R11() * 16; box(SO, 13, h, 10, P(i % 2 ? 'red_brick_03' : 'brick_4', [3, 3], { color: '#a89880' }), x, h / 2 - 2.2, -128); cyl(SO, 0.8, 0.8, 5, P('red_brick_03', [1, 1]), x + 3, h + 0.3, -128, 8); }
+}
+
+// ============================== PHÒNG HỌP QUỐC HỘI ==============================
+const LEATHER = paint('#2f6b45', { roughness: 0.55 }), OAK = P('dark_wooden_planks', [1, 1], { color: '#a5754a' });
+{ box(HO, 30, 0.2, 40, P('wood_floor_worn', [8, 10], { color: '#a87a4a' }), 0, -0.1, 2); const carpet = box(HO, 3.6, 0.05, 36, paint('#2f6b45', { roughness: 1 }), 0, 0.03, 2); carpet.receiveShadow = true;
+  // dãy ghế da xanh bậc thang, hai bên đối diện
+  [-1, 1].forEach((side) => { for (let r = 0; r < 5; r++) { const x = side * (4.2 + r * 2.0), y = r * 0.9; box(HO, 2.0, y + 0.01, 34, OAK, x, y / 2, 2); const seat = box(HO, 1.6, 0.5, 34, LEATHER, x - side * 0.1, y + 0.95, 2); const back = box(HO, 0.35, 1.5, 34, LEATHER, x + side * 0.8, y + 1.55, 2); box(HO, 0.4, 0.15, 34, OAK, x + side * 0.8, y + 2.35, 2); for (let z = -14; z <= 18; z += 4) sph(HO, 0.08, BRASS, x - side * 0.05, y + 1.22, z); } });
+  // tường ốp gỗ dưới + đá trên, cửa sổ Gothic có rèm
+  [-1, 1].forEach((side) => { const x = side * 14.9; box(HO, 0.3, 6, 40, P('dark_wooden_planks', [10, 2], { color: '#8a5a34' }), x, 3, 2); box(HO, 0.3, 12, 40, BUMP('plastered_stone_wall', [6, 2], '#e9dcbf'), x, 12, 2); for (let z = -12; z <= 16; z += 7) { const w = plane(HO, 3.2, 7.5, new THREE.MeshStandardMaterial({ map: GWINL, emissive: '#ffe8b0', emissiveIntensity: 0.6 }), x - side * 0.2, 11.5, z); w.rotation.y = -side * Math.PI / 2; } });
+  box(HO, 30, 18, 0.3, BUMP('plastered_stone_wall', [5, 3], '#e9dcbf'), 0, 9, -18); box(HO, 30, 0.4, 40, P('dark_wooden_planks', [6, 8], { color: '#5a3a22' }), 0, 18, 2);
+  for (let x = -12; x <= 12; x += 3) box(HO, 0.4, 0.6, 40, OAK, x, 17.6, 2);
+  // rèm cửa sổ (sẽ đổi màu thành vải tẩm vôi ở câu 7) — tấm vải gợn sóng
+  globalThis.CURT = []; [-1, 1].forEach((side) => { for (let z = -12; z <= 16; z += 7) { const geo = new THREE.PlaneGeometry(4.0, 8.4, 20, 1); const pz = geo.attributes.position; for (let k = 0; k < pz.count; k++) pz.setZ(k, 0.18 * Math.sin(pz.getX(k) * 5)); geo.computeVertexNormals(); const c = mesh(HO, geo, new THREE.MeshStandardMaterial({ color: '#7a1f2a', roughness: 0.9, side: THREE.DoubleSide }), side * 14.5, 11.4, z); c.rotation.y = -side * Math.PI / 2; CURT.push(c); } });
+  // ban công trên (lan can gỗ) hai bên
+  [-1, 1].forEach((side) => { box(HO, 3, 0.3, 40, OAK, side * 13.4, 7.2, 2); for (let z = -17; z <= 21; z += 0.8) box(HO, 0.12, 1.1, 0.12, OAK, side * 12, 7.9, z); box(HO, 0.2, 0.15, 40, OAK, side * 12, 8.5, 2); });
+  // ghế chủ toạ có mái che Gothic + bàn giữa có chuỳ vàng + hộp văn kiện
+  const SP = group(HO, 0, 0, -16); box(SP, 3.2, 1.2, 2.4, OAK, 0, 0.6, 0); box(SP, 3.2, 5.5, 0.4, OAK, 0, 3.2, -1.0); box(SP, 4.2, 0.4, 3.2, OAK, 0, 6.2, -0.2); for (let k = -1; k <= 1; k++) { const s = mesh(SP, new THREE.ConeGeometry(0.35, 3.2, 4), OAK, k * 1.6, 8.0, 0.6); s.rotation.y = Math.PI / 4; } box(SP, 2.2, 0.8, 1.6, LEATHER, 0, 1.6, 0.2);
+  const TB = group(HO, 0, 0, -6); box(TB, 3.4, 1.6, 9, OAK, 0, 0.8, 0); box(TB, 3.6, 0.12, 9.2, paint('#2f6b45'), 0, 1.66, 0); cyl(TB, 0.12, 0.12, 2.4, BRASS, 0.4, 1.86, 0.5, 10).rotation.x = Math.PI / 2; sph(TB, 0.28, BRASS, 0.4, 1.86, 1.8); [[-1, -2.6], [-1, 2.6]].forEach(([dx, dz]) => { box(TB, 0.9, 0.5, 1.2, paint('#8a5a34'), dx, 1.97, dz); box(TB, 0.9, 0.06, 1.2, BRASS, dx, 2.24, dz); });
+  for (let k = 0; k < 6; k++) { const pp = box(TB, 0.8, 0.02, 1.0, paint('#f4efe0'), -0.6 + (k % 3) * 0.5, 1.73 + k * 0.004, 1.4 + Math.floor(k / 3) * 1.3); pp.rotation.y = R11() - 0.5; }
+  // đèn chùm khí đốt
+  [-8, 4, 14].forEach((z) => { const g = group(HO, 0, 15.5, z); cyl(g, 0.04, 0.04, 2.4, IRON, 0, 1.2, 0, 6); torus(g, 1.4, 0.08, BRASS, 0, 0, 0).rotation.x = Math.PI / 2; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; sph(g, 0.16, new THREE.MeshStandardMaterial({ color: '#fff2c8', emissive: '#ffd27a', emissiveIntensity: 1.2 }), Math.cos(a) * 1.4, 0.25, Math.sin(a) * 1.4); } const L = new THREE.PointLight('#ffd9a0', 6, 16, 1.6); L.position.y = -0.5; g.add(L); });
+}
+
+// ============================== PHỐ LONDON 1858 ==============================
+{ box(PS, 80, 0.2, 9, P('cobblestone_floor_01', [16, 2]), 0, -0.1, 2.5); [-1, 1].forEach((s) => { box(PS, 80, 0.32, 4, P('old_stone_wall', [20, 1], { color: '#bdb39e' }), 0, 0.06, 2.5 + s * 6.5); box(PS, 80, 0.36, 0.3, STONE([20, 1], '#a89a80'), 0, 0.08, 2.5 + s * 4.6); });
+  const SHOPS = ['BAKER', 'APOTHECARY', 'BUTCHER', 'TAILOR', 'TEA ROOM', 'CHANDLER', 'GROCER'], winT = canvasTex(128, 192, (g) => { g.fillStyle = '#f1ead8'; g.fillRect(0, 0, 128, 192); g.fillStyle = '#2b3550'; g.fillRect(14, 14, 100, 164); g.strokeStyle = '#f1ead8'; g.lineWidth = 7; [[64, 14, 64, 178], [14, 96, 114, 96], [14, 55, 114, 55], [14, 137, 114, 137]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }); g.fillStyle = 'rgba(160,200,240,.3)'; g.fillRect(20, 20, 20, 150); });
+  [-1, 1].forEach((side) => { for (let i = 0; i < 9; i++) { const x = -32 + i * 8, z = side < 0 ? -9.5 : 14.5, H = 15 + (i % 3) * 2.4, hs = group(PS, x, 0, z); if (side > 0) hs.rotation.y = Math.PI;
+    box(hs, 7.8, H, 6, P(i % 2 ? 'red_brick_03' : 'brick_4', [3, 4], { color: i % 3 ? '#ffffff' : '#e8d8c0' }), 0, H / 2, 0);
+    box(hs, 8.0, 0.5, 6.4, STONE([3, 1]), 0, H - 0.2, 0); box(hs, 8.0, 0.35, 6.3, STONE([3, 1]), 0, 5.2, 0);
+    const roof = mesh(hs, new THREE.CylinderGeometry(0.01, 4.5, 3.4, 4, 1), P('roof_slates_02', [3, 2], { color: '#5f6a76' }), 0, H + 1.7, 0); roof.rotation.y = Math.PI / 4; roof.scale.set(1.25, 1, 0.95);
+    [[-2.2], [2.2]].forEach(([dx]) => { cyl(hs, 0.55, 0.6, 2.6, P('red_brick_03', [1, 1]), dx, H + 2.6, -1.2, 8); for (let k = 0; k < 3; k++) cyl(hs, 0.13, 0.16, 0.6, paint('#b0643c'), dx - 0.3 + k * 0.3, H + 4.2, -1.2, 8); });
+    for (let f = 0; f < 2; f++) [-2.2, 0, 2.2].forEach((dx) => { const w = plane(hs, 1.5, 2.4, new THREE.MeshStandardMaterial({ map: winT, roughness: 0.5 }), dx, 7.6 + f * 3.8, 3.02); box(hs, 1.9, 0.18, 0.4, STONE([1, 1]), dx, 6.25 + f * 3.8, 3.1); });
+    // mặt tiền cửa hàng tầng trệt: kính lớn, cửa, biển hiệu, mái hiên
+    box(hs, 7.6, 4.6, 0.3, paint(['#2f4f3a', '#6b2a2a', '#283a6b', '#5a3a22'][i % 4], { roughness: 0.6 }), 0, 2.4, 3.05); plane(hs, 4.2, 2.6, new THREE.MeshStandardMaterial({ map: winT, roughness: 0.3, color: '#ffe8c0' }), -1.4, 2.4, 3.22); box(hs, 1.4, 3.4, 0.2, paint('#3a2a1e'), 2.4, 1.7, 3.2); sph(hs, 0.08, BRASS, 2.0, 1.8, 3.32);
+    const sg = plane(hs, 6.4, 0.9, new THREE.MeshBasicMaterial({ map: label(SHOPS[(i + (side > 0 ? 3 : 0)) % SHOPS.length], 512, 72, { bg: '#1e1a14', color: '#e0b040', font: '700 50px Georgia' }) }), 0, 4.55, 3.22); sg.material.color.multiplyScalar(0.95);
+    if (i % 2 === 0) { const aw = box(hs, 6.6, 0.12, 1.8, paint(['#c0392b', '#2e5a8a', '#e8d6a8'][i % 3], { roughness: 0.9 }), 0, 4.0, 3.9); aw.rotation.x = 0.35; }
+    const smk = spr(PS, '#a8a49a', 0.4, false); smk.position.set(x + (side > 0 ? 2.2 : -2.2), H + 5, z + (side > 0 ? 1.2 : -1.2)); smk.scale.set(3, 3, 1); smk.userData.base = [smk.position.x, smk.position.y, R11() * 10]; SMOKES.push(smk); } });
+  [-22, -6, 10, 26].forEach((x, k) => gasLamp(PS, x, 2.5 + (k % 2 ? 4.4 : -4.4), 7));
+  // vòi bơm nước công cộng (câu 20-21): thân gang xanh, tay bơm, máng đá
+  const PU = group(PS, 4, 0, 6.4); cyl(PU, 0.5, 0.6, 0.6, STONE([1, 1]), 0, 0.3, 0, 12); cyl(PU, 0.32, 0.36, 3.6, paint('#2f5a3a', { roughness: 0.45, metalness: 0.3 }), 0, 2.4, 0, 12); sph(PU, 0.4, paint('#2f5a3a', { metalness: 0.3 }), 0, 4.3, 0); cyl(PU, 0.08, 0.1, 0.9, paint('#2f5a3a'), 0, 3.1, 0.45, 8).rotation.x = Math.PI / 2.4; const hd = box(PU, 0.12, 0.12, 1.6, IRON, 0.36, 3.7, -0.4); hd.rotation.x = 0.5; box(PU, 1.8, 0.6, 1.0, STONE([1, 1]), 0, 0.3, 1.1); globalThis.PUMP = PU;
+  // sạp táo của bà bán hàng + thùng, sọt, dây phơi đồ, áp phích
+  const ST1 = group(PS, -10, 0, 6.2); box(ST1, 3.6, 0.15, 1.8, P('green_rough_planks', [1, 1]), 0, 1.6, 0); [[-1.6, -0.7], [1.6, -0.7], [-1.6, 0.7], [1.6, 0.7]].forEach(([dx, dz]) => box(ST1, 0.12, 1.6, 0.12, P('dark_wooden_planks', [1, 1]), dx, 0.8, dz)); for (let k = 0; k < 22; k++) kn(ST1, k % 4 === 3 ? 'cabbage' : 'apple', -1.4 + (k % 8) * 0.38, 1.68, -0.5 + Math.floor(k / 8) * 0.45, 0.3, R11() * 6, true); const can = box(ST1, 4.2, 0.08, 2.4, paint('#c0392b', { roughness: 0.9 }), 0, 3.4, 0); can.rotation.x = 0.15;
+  [[-14, 5.5], [14, -0.6], [-3, -0.8], [20, 6.2]].forEach(([x, z], k) => kn(PS, k % 2 ? 'barrel' : 'crate', x, 0, z, 1.3, R11() * 3));
+  const line = []; for (let k = 0; k <= 20; k++) { const u = k / 20; line.push(new THREE.Vector3(-28 + u * 0, 10 - 1.2 * Math.sin(u * Math.PI), -8.5 + u * 22)); } PS.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(line), new THREE.LineBasicMaterial({ color: '#3a3352' }))); for (let k = 2; k < 19; k += 3) { const p = line[k]; const cl = plane(PS, 1.2, 1.4, new THREE.MeshStandardMaterial({ color: ['#e8e2d0', '#c9b7d8', '#b7d0e8', '#f0d8a8'][k % 4], side: THREE.DoubleSide, roughness: 1 }), p.x, p.y - 0.8, p.z); cl.rotation.y = Math.PI / 2; cl.userData.noInk = true; }
+  const post = (x, z, t9) => { const p = plane(PS, 2.0, 2.8, new THREE.MeshStandardMaterial({ map: canvasTex(200, 280, (g) => { g.fillStyle = '#efe6cf'; g.fillRect(0, 0, 200, 280); g.fillStyle = '#241726'; g.font = '900 34px Georgia'; g.textAlign = 'center'; t9.split('|').forEach((l, i) => g.fillText(l, 100, 60 + i * 44)); g.fillStyle = 'rgba(120,90,50,.25)'; g.fillRect(150, 230, 50, 50); }), roughness: 1 }), x, 3.6, z); p.rotation.z = (R11() - 0.5) * 0.1; return p; };
+  post(-18, -8.45, 'THE|GREAT|STINK!|Parliament|in peril'); post(13, -8.45, 'CHOLERA|beware|the bad|air!');
+}
+
+// ============================== CÔNG TRƯỜNG CỐNG ==============================
+{ [[0, 11.25, 80, 17.5], [0, -13.25, 80, 13.5], [-35, -2, 10, 9], [35, -2, 10, 9]].forEach(([x, z, w, d]) => box(CG, w, 0.2, d, P('brown_mud_02', [w / 7, d / 7]), x, -0.1, z));
+  // hào đào: hai vách bùn + ván chống + thanh giằng
+  const PIT = group(CG, 0, 0, -2); box(PIT, 60, 0.2, 9, P('brown_mud_02', [10, 2], { color: '#8a7a60' }), 0, -6, 0); [-1, 1].forEach((s) => { box(PIT, 60, 6, 0.4, P('brown_mud_02', [10, 1]), 0, -3, s * 4.5); for (let x = -29; x <= 29; x += 1.2) box(PIT, 0.9, 6, 0.12, P('dark_wooden_planks', [1, 2], { color: '#9a7a50' }), x, -3, s * 4.25); }); for (let x = -27; x <= 27; x += 6) { box(PIT, 0.3, 0.3, 9, P('dark_wooden_planks', [1, 3]), x, -1.2, 0); box(PIT, 0.3, 0.3, 9, P('dark_wooden_planks', [1, 3]), x, -4.0, 0); }
+  // ống cống gạch hình quả trứng đang xây dở (đoạn hoàn thiện + đoạn còn vòm khung gỗ)
+  const egg = (r) => { const pts = []; for (let k = 0; k <= 32; k++) { const a = k / 32 * Math.PI * 2, s = Math.sin(a) > 0 ? 1.0 : 0.62; pts.push(new THREE.Vector2(Math.cos(a) * r * (Math.sin(a) > 0 ? 1 : 0.78), Math.sin(a) * r * 1.25 * s)); } return pts; };
+  const shape = new THREE.Shape(egg(3.0)); shape.holes.push(new THREE.Path(egg(2.4).reverse()));
+  const brickM = P('brick_4', [2, 2], { color: '#c98a5a' }); const tube = mesh(PIT, new THREE.ExtrudeGeometry(shape, { depth: 26, bevelEnabled: false, curveSegments: 24 }), brickM, -14, -2.6, 0); tube.rotation.y = Math.PI / 2; tube.position.x = -26;
+  for (let k = 0; k < 6; k++) { const rib = mesh(PIT, new THREE.TorusGeometry(2.9, 0.18, 6, 20, Math.PI), P('dark_wooden_planks', [1, 1]), 2 + k * 3.2, -2.6, 0); rib.rotation.y = Math.PI / 2; } for (let k = 0; k < 4; k++) box(PIT, 18, 0.2, 0.3, P('dark_wooden_planks', [4, 1]), 10, -2.6 + Math.sin(k * 0.6) * 2.6, -2.4 + k * 1.6);
+  // chồng gạch, xe cút kít, cần trục gỗ, giàn giáo, thang, đèn bão, xẻng
+  const BRK = new THREE.InstancedMesh(new THREE.BoxGeometry(0.46, 0.15, 0.22), paint('#b86a44', { roughness: 0.9 }), 900); const M = new THREE.Matrix4(); let n = 0; [[-16, 6], [-10, 7], [18, 6.5], [24, 7.2]].forEach(([cx, cz]) => { for (let l = 0; l < 9; l++) for (let a = 0; a < 5; a++) for (let b = 0; b < 4; b++) { M.makeRotationY(l % 2 ? Math.PI / 2 : 0); M.setPosition(cx + (l % 2 ? b * 0.24 : a * 0.48), 0.08 + l * 0.16, cz + (l % 2 ? a * 0.48 : b * 0.24)); BRK.setMatrixAt(n++, M); } }); BRK.count = n; BRK.castShadow = BRK.receiveShadow = true; CG.add(BRK);
+  const barrow = (x, z, r) => { const g = group(CG, x, 0, z); g.rotation.y = r; const t = box(g, 1.4, 0.5, 0.9, P('dark_wooden_planks', [1, 1], { color: '#9a7a50' }), 0, 0.8, 0); for (let k = 0; k < 8; k++) box(g, 0.46, 0.15, 0.22, paint('#b86a44'), -0.4 + (k % 3) * 0.4, 1.12, -0.2 + Math.floor(k / 3) * 0.24); const w = cyl(g, 0.4, 0.4, 0.15, IRON, 0.95, 0.4, 0, 16); w.rotation.x = Math.PI / 2; [-0.35, 0.35].forEach((dz) => { box(g, 1.6, 0.08, 0.08, P('dark_wooden_planks', [1, 1]), -1.1, 0.75, dz); box(g, 0.08, 0.7, 0.08, P('dark_wooden_planks', [1, 1]), -0.4, 0.35, dz); }); };
+  barrow(-6, 7.5, 0.3); barrow(12, 8.2, -0.5);
+  const CR = group(CG, 6, 0, 8); box(CR, 0.5, 14, 0.5, P('dark_wooden_planks', [1, 4]), 0, 7, 0); const jib = box(CR, 10, 0.4, 0.4, P('dark_wooden_planks', [3, 1]), -3.5, 13, 0); jib.rotation.z = 0.12; box(CR, 0.3, 9, 0.3, P('dark_wooden_planks', [1, 3]), 1.6, 4.5, 0).rotation.z = -0.25; cyl(CR, 0.02, 0.02, 7, paint('#8a7a5a'), -7.6, 9.6, 0, 6); box(CR, 1.0, 0.6, 1.0, P('dark_wooden_planks', [1, 1]), -7.6, 6.0, 0); globalThis.CRANEHOOK = CR;
+  kn(CG, 'scaffolding-structure', -22, 0, 7, 9, 0); kn(CG, 'scaffolding-poles', 28, 0, 6, 9, 0.3);
+  [[-2, 4.6], [16, 4.6]].forEach(([x, z]) => { const l = group(CG, x, -6, z); l.rotation.x = -0.25; [-0.4, 0.4].forEach((dx) => box(l, 0.1, 8, 0.1, P('dark_wooden_planks', [1, 2]), dx, 4, 0)); for (let k = 0; k < 12; k++) box(l, 0.8, 0.08, 0.08, P('dark_wooden_planks', [1, 1]), 0, 0.5 + k * 0.6, 0); });
+  [[-12, 4.9], [8, -6.8], [20, 4.9]].forEach(([x, z]) => kn(CG, 'tool-shovel', x, 0, z, 2.4, R11() * 3)); [[-8, -7], [22, -7.2]].forEach(([x, z]) => kn(CG, 'barrel', x, 0, z, 1.3));
+  // nền xa: sông + toà quốc hội nhỏ phía sau (bóng dáng)
+  const back = group(CG, 0, 0, -40); box(back, 140, 0.3, 30, new THREE.MeshStandardMaterial({ color: '#7a7a4a', roughness: 0.3 }), 0, -1.5, 0); for (let i = 0; i < 20; i++) { const h = 10 + (i % 4) * 3; box(back, 6, h, 4, STONE([1, 2]), -60 + i * 6.4, h / 2, -18); const c = mesh(back, new THREE.ConeGeometry(0.4, 2.4, 4), STONE([1, 1]), -57 + i * 6.4, h + 1.2, -16); } const ct = box(back, 6, 40, 6, STONE([1, 4]), 70, 20, -18); const cs = mesh(back, new THREE.ConeGeometry(5, 12, 4), P('roof_slates_02', [1, 1], { color: '#4f5a66' }), 70, 46, -18); cs.rotation.y = Math.PI / 4;
+}
+
+
+{ // công trường: thêm đống đất, ván bắc qua hố, lều gỗ, hàng rào, đèn bão, xô, dây thừng, đống ván
+  const MUD = P('brown_mud_02', [2, 2], { color: '#8a6a4a' });
+  [[-20, 10.5, 2.4], [-6, 12, 1.8], [22, 11, 2.8], [30, -12, 2.2], [-28, -12, 1.6]].forEach(([x, z, r]) => { const m = mesh(CG, new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), MUD, x, -0.05, z); m.scale.y = 0.55; });
+  [-18, 4, 20].forEach((x) => { for (let k = 0; k < 5; k++) box(CG, 0.5, 0.12, 9.4, P('dark_wooden_planks', [1, 3], { color: '#a8865a' }), x + k * 0.52, 0.08, -2); });
+  const hut = group(CG, -30, 0, 12); box(hut, 6, 4.4, 5, P('green_rough_planks', [3, 2], { color: '#9a8a6a' }), 0, 2.2, 0); const rf = box(hut, 6.8, 0.2, 6, P('dark_wooden_planks', [3, 3]), 0, 4.7, 0); rf.rotation.x = 0.12; box(hut, 1.4, 2.8, 0.1, P('dark_wooden_planks', [1, 2]), 1.2, 1.4, 2.55); plane(hut, 1.2, 0.9, new THREE.MeshStandardMaterial({ color: '#2b3550' }), -1.4, 2.6, 2.52);
+  const sign = plane(hut, 4.4, 1.0, new THREE.MeshBasicMaterial({ map: label('METROPOLITAN BOARD OF WORKS', 768, 120, { bg: '#efe6cf', color: '#241726', font: '700 44px Georgia' }) }), 0, 3.9, 2.56);
+  for (let x = -38; x <= 38; x += 2.4) { cyl(CG, 0.08, 0.08, 2.2, P('dark_wooden_planks', [1, 1]), x, 1.1, 18, 6); } box(CG, 76, 0.12, 0.08, P('dark_wooden_planks', [10, 1]), 0, 1.9, 18); box(CG, 76, 0.12, 0.08, P('dark_wooden_planks', [10, 1]), 0, 1.0, 18);
+  [[-16, 4.7], [6, 4.7], [24, -7]].forEach(([x, z]) => { const l = group(CG, x, 0, z); cyl(l, 0.04, 0.04, 1.6, IRON, 0, 0.8, 0, 6); const lp = group(l, 0, 1.7, 0); cyl(lp, 0.18, 0.22, 0.4, IRON, 0, 0, 0, 8); mesh(lp, new THREE.CylinderGeometry(0.16, 0.16, 0.34, 8), new THREE.MeshStandardMaterial({ color: '#fff2c8', emissive: '#ffd27a', emissiveIntensity: 0.6 }), 0, 0.05, 0, false); });
+  for (let k = 0; k < 4; k++) { const b = group(CG, -12 + k * 9, -6, -2 + (k % 2 ? 2 : -2)); cyl(b, 0.35, 0.28, 0.6, P('dark_wooden_planks', [1, 1]), 0, 0.3, 0, 12); torus(b, 0.34, 0.03, IRON, 0, 0.5, 0).rotation.x = Math.PI / 2; }
+  { const st = group(CG, 26, 0, 9); for (let l = 0; l < 6; l++) for (let k = 0; k < 4; k++) { const b = box(st, 4.2, 0.15, 0.5, P('dark_wooden_planks', [2, 1], { color: '#a8865a' }), 0, 0.08 + l * 0.16, k * 0.55); b.rotation.y = (l % 2) * 0.05; } }
+  const rope = []; for (let k = 0; k <= 16; k++) { const u = k / 16; rope.push(new THREE.Vector3(-30 + u * 60, 3.5 - 1.2 * Math.sin(u * Math.PI), 3.0)); } CG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rope), new THREE.LineBasicMaterial({ color: '#8a7a5a' })));
+  for (let k = 0; k < 8; k++) { const f = plane(CG, 0.5, 0.6, new THREE.MeshStandardMaterial({ color: ['#c0392b', '#f2c230'][k % 2], side: THREE.DoubleSide }), -26 + k * 7.5, 2.8 - 0.9 * Math.sin((k + 0.5) / 8 * Math.PI), 3.0); f.userData.noInk = true; }
+}
+
+// ================== v2 (sau duyệt): thêm chi tiết cho 4 bối cảnh ==================
+{ // --- TOÀ QUỐC HỘI: khối nhô có đầu hồi, hốc tượng, khung cửa nhô, cửa sổ mái, chóp nhỏ trên mái; gian khác nhau ---
+  const PAL2 = group(SO, 0, -2.2, -78), stone = STONE([1, 2]), stoneD = STONE([1, 2], '#cdb784'), roofM = P('roof_slates_02', [2, 2], { color: '#5f6a76' });
+  const NB = 34, BW = 4.2;
+  [-14, -5, 5, 14].forEach((bi) => { const x = bi * BW, pv = group(PAL2, x, 3.2, 2.2);   // khối nhô (pavilion)
+    box(pv, BW * 3, 30, 3.4, STONE([3, 3], '#e0cc98'), 0, 15, 0);
+    const gab = mesh(pv, new THREE.CylinderGeometry(0.01, BW * 1.7, 7, 3, 1), stone, 0, 33.4, 0.6); gab.rotation.z = Math.PI; gab.rotation.y = Math.PI / 2; gab.scale.set(1, 1, 0.35); gab.rotation.x = Math.PI;
+    const gw = plane(pv, 3.2, 8, new THREE.MeshStandardMaterial({ map: GWIN }), 0, 22, 1.72); [-1, 1].forEach((s) => { cyl(pv, 0.5, 0.6, 33, stone, s * BW * 1.5, 16.5, 1.4, 8); const pn = mesh(pv, new THREE.ConeGeometry(0.7, 5, 8), stone, s * BW * 1.5, 35.5, 1.4); });
+    for (let k = -1; k <= 1; k++) { const w = plane(pv, 2.2, 4.4, new THREE.MeshStandardMaterial({ map: GWIN }), k * BW, 8, 1.72); } });
+  for (let i = 0; i < NB; i++) { const x = (i - (NB - 1) / 2) * BW; if (i % 4 === 1) { const n = group(PAL2, x - BW / 2, 3.2 + 12.5, 1.55); box(n, 1.0, 3.6, 0.5, stoneD, 0, 0, 0); const st = mesh(n, new THREE.CapsuleGeometry(0.28, 1.4, 4, 8), STONE([1, 1], '#ece0c0'), 0, -0.2, 0.25); sph(n, 0.24, STONE([1, 1], '#ece0c0'), 0, 0.95, 0.25); const cp = mesh(n, new THREE.ConeGeometry(0.6, 1.2, 4), stoneD, 0, 2.3, 0.1); cp.rotation.y = Math.PI / 4; }
+    [5, 12.5, 20].forEach((y, r) => { const f = group(PAL2, x, 3.2 + y, 1.6); box(f, 0.25, r === 1 ? 6.4 : 5.2, 0.35, stoneD, -1.3, 0, 0); box(f, 0.25, r === 1 ? 6.4 : 5.2, 0.35, stoneD, 1.3, 0, 0); const ar = mesh(f, new THREE.TorusGeometry(1.3, 0.14, 6, 12, Math.PI), stoneD, 0, (r === 1 ? 3.2 : 2.6), 0.05); });
+    if (i % 3 === 0) { const d = group(PAL2, x, 3.2 + 30.6, -2.5); box(d, 1.8, 2.2, 1.6, stone, 0, 0, 0); const dr = mesh(d, new THREE.ConeGeometry(1.4, 1.8, 4), roofM, 0, 2.0, 0); dr.rotation.y = Math.PI / 4; plane(d, 1.0, 1.4, new THREE.MeshStandardMaterial({ map: GWIN }), 0, 0, 0.81); }
+    if (i % 2 === 0) { const sp = mesh(PAL2, new THREE.ConeGeometry(0.25, 2.6, 6), IRON, x, 3.2 + 34.2, -4); } }
+  for (let k = 0; k < 8; k++) { const cx = -60 + k * 17, ch = box(PAL2, 1.4, 6, 1.4, STONE([1, 2], '#c9b384'), cx, 3.2 + 35, -6); }
+  for (let x = -70; x <= 70; x += 1.6) box(PAL2, 0.2, 0.9, 0.2, IRON, x, 3.2 + 33.6, -4);   // lan can sắt trên đỉnh mái
+  for (let x = -70; x <= 70; x += 14) gasLamp(PAL2, x, 7.5, 6);
+}
+{ // --- SÔNG: mặt nước gợn thật (lưới có độ phân giải, sóng trong update), bãi bùn nước rút sát kè, thuyền neo, sà lan, tàu hơi nước, phao ---
+  const geo = new THREE.PlaneGeometry(400, 120, 120, 40); const wm = SO.children.find((o) => o.isMesh && o.geometry.parameters && o.geometry.parameters.width === 400 && o.geometry.parameters.height === 120);
+  if (wm) { wm.geometry.dispose(); wm.geometry = geo; globalThis.RIVERGEO = geo; globalThis.RIVER0 = Float32Array.from(geo.attributes.position.array); }
+  const mudF = mesh(SO, new THREE.PlaneGeometry(200, 5, 40, 2), P('brown_mud_02', [40, 1], { color: '#7a6a4a' }), 0, -2.05, -3.4, false); mudF.rotation.x = -Math.PI / 2; mudF.receiveShadow = true;
+  for (let i = 0; i < 30; i++) kn(SO, ['rock_smallA', 'log', 'crate', 'barrel'][i % 4], -80 + R11() * 160, -2.1, -2.2 - R11() * 2.4, [0.6, 1.6, 0.7, 0.8][i % 4], R11() * 6, true);
+  const barge = (x, z, r) => { const g = group(SO, x, -2.2, z); g.rotation.y = r; box(g, 14, 1.6, 4.4, P('dark_wooden_planks', [6, 1], { color: '#7a5a3a' }), 0, 0.6, 0); box(g, 14.2, 0.2, 4.6, P('dark_wooden_planks', [6, 2], { color: '#5a3a22' }), 0, 1.45, 0); for (let k = 0; k < 6; k++) { const s = mesh(g, new THREE.SphereGeometry(0.9, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), paint(['#e8e4cc', '#d8d2b8'][k % 2], { roughness: 1 }), -5 + k * 2, 1.5, (k % 2 - 0.5) * 1.6); } cyl(g, 0.12, 0.12, 9, P('dark_wooden_planks', [1, 3]), 4, 5.5, 0, 6); return g; };
+  barge(-46, -22, 0.1); barge(38, -34, -0.15);
+  const steam = group(SO, 0, -2.2, -40); steam.rotation.y = 0.05; box(steam, 22, 2.4, 5, paint('#2e3442', { roughness: 0.6 }), 0, 1.0, 0); box(steam, 22.4, 0.3, 5.4, P('dark_wooden_planks', [8, 2]), 0, 2.3, 0); box(steam, 8, 2.4, 3.6, paint('#e8e2d0'), -2, 3.6, 0); cyl(steam, 0.7, 0.8, 7, paint('#c0392b', { roughness: 0.5 }), 1.5, 7.5, 0, 14); cyl(steam, 0.75, 0.75, 0.8, paint('#241726'), 1.5, 11.2, 0, 14); [-1, 1].forEach((s) => { const wh = mesh(steam, new THREE.CylinderGeometry(2.6, 2.6, 1.0, 16, 1, true), paint('#7a1f2a', { side: THREE.DoubleSide }), 2, 1.6, s * 3.0); wh.rotation.x = Math.PI / 2; });
+  for (let k = 0; k < 6; k++) { const s = spr(SO, '#5a5650', 0.5, false); s.userData.base = [1.5, 12 + k * 1.6, k * 1.7]; s.userData.stack = steam; SMOKES.push(s); s.position.set(1.5, 12 + k * 2, -40); s.scale.set(3 + k, 2.5 + k, 1); }
+  globalThis.STEAMER = steam; [[-20, -10], [26, -16], [60, -12]].forEach(([x, z]) => { const b = group(SO, x, -2.3, z); cyl(b, 0.6, 0.6, 1.0, paint('#c0392b'), 0, 0.2, 0, 12); cyl(b, 0.05, 0.05, 1.6, IRON, 0, 1.4, 0, 6); globalThis.BUOYS = (globalThis.BUOYS || []).concat([b]); });
+  for (let k = 0; k < 4; k++) { const st = group(SO, -70 + k * 45, -2.2, -2.6); for (let j = 0; j < 4; j++) cyl(st, 0.22, 0.25, 5, P('dark_wooden_planks', [1, 2]), j * 0.9 - 1.3, 1.2, 0, 8); box(st, 4, 0.3, 2.2, P('dark_wooden_planks', [2, 1]), 0, 3.7, -0.6); kn(st, 'boat-row-small', 0, 0, -3.4, 1.6, 1.4, true); }
+}
+{ // --- PHÒNG HỌP: tường sau có dãy vòm Gothic + cửa kính màu, ghế da nút bọc + tay vịn, mũ và giấy trên ghế, khán giả trên ban công ---
+  const stain = canvasTex(256, 512, (g) => { g.fillStyle = '#d9c38e'; g.fillRect(0, 0, 256, 512); const cols = ['#c0392b', '#2f5f9f', '#e0b040', '#2e8a5a', '#7d3a8a']; for (let r = 0; r < 14; r++) for (let c = 0; c < 6; c++) { g.fillStyle = cols[(r * 3 + c) % 5]; g.fillRect(30 + c * 33, 60 + r * 31, 31, 29); } g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.moveTo(28, 500); g.lineTo(28, 150); g.quadraticCurveTo(30, 40, 128, 18); g.quadraticCurveTo(226, 40, 228, 150); g.lineTo(228, 500); g.closePath(); g.fill(); g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#d9c38e'; g.fillRect(0, 0, 256, 512); g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#3a2a1e'; g.lineWidth = 5; for (let c = 1; c < 6; c++) { g.beginPath(); g.moveTo(30 + c * 33, 60); g.lineTo(30 + c * 33, 500); g.stroke(); } });
+  for (let k = -3; k <= 3; k++) { const a = group(HO, k * 4.1, 0, -17.8); box(a, 0.45, 15, 0.5, OAK, -2.05, 7.5, 0); const ar = mesh(a, new THREE.TorusGeometry(2.0, 0.22, 6, 14, Math.PI), OAK, 0, 13.5, 0.05); if (Math.abs(k) <= 1) { const w = plane(a, 3.0, 6.5, new THREE.MeshStandardMaterial({ map: stain, emissive: '#ffffff', emissiveMap: stain, emissiveIntensity: 0.5 }), 0, 10.5, 0.1); } else { box(a, 3.6, 6.5, 0.2, P('dark_wooden_planks', [2, 3], { color: '#8a5a34' }), 0, 3.25, 0.05); for (let r = 0; r < 3; r++) box(a, 3.0, 0.08, 0.1, OAK, 0, 1.4 + r * 2, 0.2); } }
+  [-1, 1].forEach((side) => { for (let r = 0; r < 5; r++) { const x = side * (4.2 + r * 2.0), y = r * 0.9; for (let z = -14; z <= 18; z += 2.4) for (let h = 0; h < 2; h++) sph(HO, 0.06, paint('#1f4a30'), x + side * 0.62, y + 1.3 + h * 0.5, z + 1.2); for (let z = -14; z <= 18; z += 8) box(HO, 1.6, 0.9, 0.18, OAK, x, y + 1.4, z); } });
+  const hatM = paint('#241726', { roughness: 0.5 }); [[-4.2, -10], [-6.2, 4], [4.2, 8], [8.2, -12]].forEach(([x, z]) => { const h = group(HO, x, 0, z); h.position.y = (Math.abs(x) - 4.2) / 2 * 0.9 + 1.22; cyl(h, 0.5, 0.5, 0.06, hatM, 0, 0, 0, 16); cyl(h, 0.32, 0.34, 0.8, hatM, 0, 0.42, 0, 16); });
+  for (let k = 0; k < 10; k++) { const pp = box(HO, 0.8, 0.02, 1.0, paint('#f4efe0'), (k % 2 ? 4.2 : -4.2) + (R11() - 0.5) * 0.6, 1.23, -14 + k * 3.2); pp.rotation.y = R11() - 0.5; }
+  [-1, 1].forEach((side) => { for (let z = -16; z <= 20; z += 1.6) { const hd = sph(HO, 0.34, paint('#f4efe0'), side * 13.6, 8.6, z); const bd = cyl(HO, 0.32, 0.42, 1.0, paint(['#2a2433', '#3f5a46', '#6b4630', '#283a6b'][Math.floor((z + 16) / 1.6) % 4]), side * 13.6, 7.9, z, 8); } });
+}
+{ // --- CÔNG TRƯỜNG: máy bơm hơi nước (nồi hơi + ống khói nhả khói), đống ống cống gạch đúc sẵn, xe chở đất, thêm giàn giáo, ván bắc ---
+  const EN = group(CG, -14, 0, 12); cyl(EN, 1.3, 1.3, 4.4, paint('#2e3442', { metalness: 0.4, roughness: 0.5 }), 0, 1.6, 0, 18).rotation.z = Math.PI / 2; for (let k = -1; k <= 1; k++) torus(EN, 1.32, 0.08, BRASS, k * 1.4, 1.6, 0).rotation.y = Math.PI / 2; cyl(EN, 0.35, 0.4, 6, paint('#241726'), 1.6, 5.4, 0, 12); const fw = mesh(EN, new THREE.TorusGeometry(1.2, 0.18, 8, 20), IRON, -2.6, 2.2, 1.2); box(EN, 5, 0.3, 3, P('dark_wooden_planks', [2, 1]), 0, 0.15, 0); const wheel = cyl(EN, 0.5, 0.5, 0.2, IRON, -2.6, 2.2, 1.3, 14); wheel.rotation.x = Math.PI / 2; globalThis.FLYW = fw;
+  for (let k = 0; k < 7; k++) { const s = spr(CG, '#6a6660', 0.55, false); s.userData.base = [-12.4, 9 + k * 1.4, k * 1.3]; SMOKES.push(s); s.position.set(-12.4, 9 + k * 1.4, 12); s.scale.set(2.5 + k * 0.8, 2 + k * 0.7, 1); }
+  for (let k = 0; k < 6; k++) { const pipe = mesh(CG, new THREE.CylinderGeometry(1.1, 1.1, 3.0, 18, 1, true), P('brick_4', [2, 1], { color: '#c98a5a', side: THREE.DoubleSide }), 30 + (k % 3) * 2.3, 1.1 + Math.floor(k / 3) * 1.9, -12 + (k % 2) * 0.2); pipe.rotation.z = Math.PI / 2; }
+  const cart = group(CG, -2, 0, 13.5); box(cart, 3.6, 1.2, 2.2, P('dark_wooden_planks', [2, 1], { color: '#8a6a40' }), 0, 1.4, 0); const mud = mesh(cart, new THREE.SphereGeometry(1.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), P('brown_mud_02', [1, 1]), 0, 1.95, 0); mud.scale.set(1.1, 0.4, 0.7); [-1, 1].forEach((s) => { const w = cyl(cart, 0.9, 0.9, 0.18, P('dark_wooden_planks', [1, 1]), 0.4, 0.9, s * 1.2, 16); w.rotation.x = Math.PI / 2; for (let k = 0; k < 6; k++) { const sp = box(cart, 0.08, 1.7, 0.08, P('dark_wooden_planks', [1, 1]), 0.4, 0.9, s * 1.28); sp.rotation.x = 0; sp.rotation.z = k * Math.PI / 6; } }); box(cart, 3.0, 0.12, 0.12, P('dark_wooden_planks', [1, 1]), -3, 1.4, 0);
+  kn(CG, 'scaffolding-structure', 14, 0, -9.6, 9, Math.PI); kn(CG, 'scaffolding-structure', -8, 0, -9.6, 9, Math.PI); kn(CG, 'scaffolding-floor', 3, 4.5, -9.6, 0.5, 0, true);
+  for (let k = 0; k < 10; k++) kn(CG, ['detail-bricks-type-a', 'detail-bricks-type-b', 'pallet'][k % 3], -30 + R11() * 60, 0, 6 + R11() * 9, 0.6 + (k % 3) * 0.2, R11() * 6, true);
+}
+
+
+// ---------- đạo cụ kể chuyện cho phim ----------
+const ACT = plane(HO, 1.6, 2.1, new THREE.MeshStandardMaterial({ map: canvasTex(320, 420, (g) => { g.fillStyle = '#f1ead8'; g.fillRect(0, 0, 320, 420); g.fillStyle = '#241726'; g.font = '900 30px Georgia'; g.textAlign = 'center'; g.fillText('SEWER ACT', 160, 60); g.font = '700 26px Georgia'; g.fillText('1858', 160, 96); g.fillStyle = 'rgba(40,30,40,.5)'; for (let i = 0; i < 12; i++) g.fillRect(40, 130 + i * 20, 240 - (i % 3) * 30, 8); g.fillStyle = '#b02a2a'; g.beginPath(); g.arc(240, 370, 30, 0, 7); g.fill(); g.fillStyle = '#f1ead8'; g.font = '900 16px Georgia'; g.fillText('PASSED', 240, 376); }), roughness: 1 }), 0.9, 1.74, -8.8); ACT.rotation.x = -Math.PI / 2; ACT.rotation.z = 0.1; ACT.visible = false;
+const GERMS = Array.from({ length: 8 }, () => { const s = spr(PS, '#ffffff', 0, false, emo('🦠')); s.renderOrder = 6; s.userData.noInk = true; return s; });
+const LIME = Array.from({ length: 14 }, () => { const s = spr(SO, '#f4f2ea', 0, false); s.userData.noInk = true; return s; });
+const MIAS = Array.from({ length: 14 }, (_, i) => { const s = spr(PS, ['#9fbf5a', '#b8c86a'][i % 2], 0, false); s.userData.noInk = true; s.userData.ph = R11() * 10; return s; });
+const STINKICON = spr(SO, '#ffffff', 0, false, emo('🤢')); STINKICON.renderOrder = 6; STINKICON.userData.noInk = true;
+const SUNICON = spr(PS, '#ffffff', 0, false, emo('🥵')); SUNICON.renderOrder = 6; SUNICON.userData.noInk = true;
+const LIMEBOAT = group(SO, -6, -2.2, -9); kn(LIMEBOAT, 'boat-row-large', 0, 0, 0, 2.0, 0.2, true); { for (let k = 0; k < 3; k++) { const b = mesh(LIMEBOAT, new THREE.SphereGeometry(0.5, 8, 6), paint('#e8e4cc', { roughness: 1 }), -1 + k * 0.8, 0.9, 0.2); b.scale.set(1, 0.7, 0.8); } }
+// ---------- vật tiền cảnh đặt theo máy quay + nhoè hậu cảnh theo cỡ cảnh (skill nguoi-que-3d-short) ----------
+const FG = { lamp: group(SO, 0, -50, 0), crate: group(PS, 0, -50, 0), bricks: group(CG, 0, -50, 0), inkw: group(HO, 0, -50, 0) };
+{ const l = gasLamp(FG.lamp, 0, 0, 3.2); }
+{ kn(FG.crate, 'crate', 0, 0, 0, 1.0); kn(FG.crate, 'barrel', 0.9, 0, 0.3, 1.2); }
+{ for (let l = 0; l < 6; l++) for (let a = 0; a < 3; a++) box(FG.bricks, 0.46, 0.15, 0.22, paint('#b86a44'), a * 0.48, 0.08 + l * 0.16, (l % 2) * 0.1); }
+{ box(FG.inkw, 1.2, 0.5, 0.8, paint('#8a5a34'), 0, 0.25, 0); cyl(FG.inkw, 0.12, 0.14, 0.3, paint('#241726'), 0.2, 0.65, 0, 10); const q = cyl(FG.inkw, 0.02, 0.01, 0.9, paint('#f4efe0'), 0.25, 1.0, 0, 6); q.rotation.z = 0.4; }
+Object.values(FG).forEach((g) => { g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = false; }); g.visible = false; });
+function shotFX(sh, cl) {
+  const fd = camera.position.distanceTo(cl);
+  dofPass.uniforms.focus.value = fd; dofPass.uniforms.cinf.value = sh.dof || 0;
+  Object.values(FG).forEach((g) => { g.visible = false; });
+  if (!sh.fg) return;
+  const [name, side] = sh.fg, g = FG[name]; camera.updateMatrixWorld();
+  const R = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0), U = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1), F = camera.getWorldDirection(new THREE.Vector3());
+  const d = fd * 0.5, hh = d * Math.tan(camera.fov * Math.PI / 360), hw = hh * camera.aspect;
+  const p = camera.position.clone().addScaledVector(F, d).addScaledVector(R, side * hw * 0.9).addScaledVector(U, -hh * 1.08);
+  g.parent.worldToLocal(p); g.position.copy(p); g.rotation.set(0, Math.atan2(F.x, F.z) + Math.PI + side * 0.4, 0); g.visible = true;
+}
+
+

@@ -1,0 +1,5 @@
+  // --- tập 9: đồng hồ phòng đuổi việc chạy, mây trôi ngoài cửa sổ, mây trên phố trôi chậm ---
+  if (sh.set === 'phong') { const hr = ST.clock ?? (9 + t * 0.02); CLK9M.rotation.z = -(hr % 1) * Math.PI * 2; CLK9H.rotation.z = -(hr / 12) * Math.PI * 2;
+    CLOUD9.forEach((c, i) => { c.position.x = ((-1.6 + i * 1.3 + t * 0.05 * (1 + i * 0.3)) % 3.6 + 3.6) % 3.6 - 1.8; }); CHUSTUFF.visible = ST.chuGone ? false : true; FEET.chu.visible = !!ST.feetChu; FEET.ban.visible = !!ST.feetBan; FEET.ban.position.x = ST.feetBanX ?? 1.2; QCHAIR[0].position.z = ST.chairIn ? -1.15 : -1.9; SUNPATCH.material.opacity = sh.mood === 'phong2' ? 0.12 : 0.32; }
+  if (sh.set === 'pho') { SKYCLOUD.forEach((c, i) => { c.position.x = [-24, 6, 30][i] + t * 0.25; }); CARS.forEach((c, i) => { const sp = [5.5, -4.2, 3.6][i], x0 = [-30, 30, -48][i]; c.position.x = ((x0 + t * sp + 40) % 80 + 80) % 80 - 40; c.rotation.y = sp < 0 ? Math.PI : 0; }); }
+  NEWS.visible = !!ST.news; STAMP.visible = !!ST.stamp; if (ST.stamp) STAMP.scale.setScalar(1 + 0.6 * Math.max(0, 1 - ST.stamp * 6));
